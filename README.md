@@ -68,8 +68,8 @@ grey-level images of 62 x 47 pixels.
   divide by its standard deviation. No colour and no data augmentation.
 - **Split by person:** the people used to learn the metric and the new people never overlap.
 - **Tuning** happens on development people only (62 people), see below.
-- **Final test:** run once, on people set aside from the start. The first test used all 62 people
-  with at least 20 photos, so these should be other people (proposal: those with 11 to 19 photos).
+- **Final test:** run once, on people set aside from the start. The pilots used all 62 people
+  with at least 20 photos, so these are other people: the 81 with 11 to 19 photos.
 - **Always report** training and validation accuracy, and check that LMNN converges.
 
 ## Tuning
@@ -107,11 +107,11 @@ For 1 photo, the lowest push weight tried (0.003) was still the best, so the fin
 - **Fixed, not tuned:** 3 target neighbours in LMNN, chosen with the whitened distance.
 - **Not the same thing:** *k in kNN* is how many enrolled photos vote; *target neighbours* are how many
   photos of the same person LMNN pulls each photo towards.
-- **Pilot** (`scripts/pilot.py`): nested cross-validation over people. The outer split (5 folds) gives
+- **Pilots** (`scripts/pilot.py`): nested cross-validation over people. The outer split (5 folds) gives
   about 12 new people to score the methods; the inner split (5 folds, on the other 50 people) chooses the
   parameters. The test people are never loaded.
-- **Final:** choose the parameters by cross-validation on all 62 development people, learn the metric on
-  all of them, then test once on the test people.
+- **Final:** choose the parameters by 5-fold cross-validation on the 62 development people, learn the metric on
+  10, 20 or 40 of them, then test once on the 81 test people. See `plans/overview.md`.
 
 ## Structure
 
@@ -122,7 +122,7 @@ For 1 photo, the lowest push weight tried (0.003) was still the best, so the fin
 | `notebooks/` | load results, make figures, interpret |
 | `results/` | saved results and figures |
 | `tests/` | checks, e.g. the LMNN gradient and no shared people between splits |
-| `resources/` | guidelines, papers, and `report_points.md`: arguments to use in the report |
+| `resources/` | guidelines, papers, `protocol_explained.md`: the experiment step by step, `report_points.md`: arguments for the report |
 | `data/` | local LFW copy (not committed) |
 
 ## Setup
