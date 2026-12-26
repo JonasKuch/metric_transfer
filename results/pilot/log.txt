@@ -1,0 +1,9 @@
+2063 photos of 62 development people
+[Parallel(n_jobs=6)]: Using backend LokyBackend with 6 concurrent workers.
+[Parallel(n_jobs=6)]: Done  38 tasks      | elapsed: 10.6min
+[Parallel(n_jobs=6)]: Done 188 tasks      | elapsed: 43.3min
+[Parallel(n_jobs=6)]: Done 438 tasks      | elapsed: 138.2min
+[Parallel(n_jobs=6)]: Done 788 tasks      | elapsed: 139.7min
+[Parallel(n_jobs=6)]: Done 1238 tasks      | elapsed: 140.5min
+[Parallel(n_jobs=6)]: Done 1410 out of 1410 | elapsed: 140.7min finished
+1410 feature maps in 140.7 min

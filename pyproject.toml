@@ -1,0 +1,32 @@
+[project]
+name = "metric-transfer"
+version = "0.1.0"
+description = "When does a metric learned on some people help recognise new people from a few photos? MATH-412 project"
+readme = "README.md"
+authors = [
+    { name = "Jonas Kuch", email = "jonas.a.kuch@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "scikit-learn>=1.6,<1.8",
+    "scipy>=1.18.1",
+]
+
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "metric-learn>=0.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
