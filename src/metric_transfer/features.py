@@ -29,7 +29,8 @@ class LmnnFit:
 
 
 class LmnnCollapsed(ValueError):
-    """The push weight is so small that LMNN maps all photos to one point."""
+    """The push weight is so small, or the trace weight so large, that LMNN maps all photos to
+    one point."""
 
 
 def target_neighbours(X: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -41,12 +42,18 @@ def target_neighbours(X: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def lmnn_loss(
-    L: np.ndarray, X: np.ndarray, y: np.ndarray, targets: np.ndarray, push: float
+    L: np.ndarray,
+    X: np.ndarray,
+    y: np.ndarray,
+    targets: np.ndarray,
+    push: float,
+    trace: float = 0.0,
 ) -> tuple[float, np.ndarray]:
-    """Return the LMNN loss per photo-target pair, and its gradient in L.
+    """Return the LMNN loss per photo-target pair plus the penalty, and the gradient in L.
 
     Pull: squared distance to each target. Push: how far each photo of another person is inside
-    the margin, which ends 1 beyond the target.
+    the margin, which ends 1 beyond the target. Penalty: trace norm of M = L^T L, which is the sum
+    of all squared entries of L.
     """
     Z = X @ L.T
     distances = cdist(Z, Z, "sqeuclidean")
@@ -66,17 +73,21 @@ def lmnn_loss(
     # sum_ij w_ij (x_i - x_j)(x_i - x_j)^T, without a loop over pairs
     weights = weights + weights.T
     scatter = (X.T * weights.sum(axis=1) - X.T @ weights) @ X
-    return loss / targets.size, 2 * L @ scatter / targets.size
+    loss = loss / targets.size + trace * (L**2).sum()
+    gradient = 2 * L @ scatter / targets.size + 2 * trace * L
+    return loss, gradient
 
 
-def learn_lmnn(X: np.ndarray, y: np.ndarray, push: float) -> LmnnFit:
+def learn_lmnn(
+    X: np.ndarray, y: np.ndarray, push: float, trace: float = 0.0
+) -> LmnnFit:
     """Minimise the LMNN loss, starting from the Euclidean distance."""
     n_features = X.shape[1]
     targets = target_neighbours(X, y)
 
     def objective(flat_L: np.ndarray) -> tuple[float, np.ndarray]:
         L = flat_L.reshape(n_features, n_features)
-        loss, gradient = lmnn_loss(L, X, y, targets, push)
+        loss, gradient = lmnn_loss(L, X, y, targets, push, trace)
         return loss, gradient.ravel()
 
     start = np.eye(n_features).ravel()
@@ -95,7 +106,7 @@ def learn_lmnn(X: np.ndarray, y: np.ndarray, push: float) -> LmnnFit:
     )
     loss_of_zero = objective(np.zeros_like(start))[0]
     if result.success and result.fun > (1 - 1e-4) * loss_of_zero:
-        raise LmnnCollapsed(f"Push weight {push} maps all photos to one point.")
+        raise LmnnCollapsed(f"{push=}, {trace=} maps all photos to one point.")
     return LmnnFit(
         result.x.reshape(n_features, n_features), losses, bool(result.success)
     )
@@ -155,9 +166,11 @@ def fit_lda(
     return scaled_map(X, lda.scalings_[:, :n_directions].T @ L_pca)
 
 
-def fit_lmnn(faces: list[Face], n_components: int, push: float) -> FeatureMap:
+def fit_lmnn(
+    faces: list[Face], n_components: int, push: float, trace: float = 0.0
+) -> FeatureMap:
     """LMNN on the whitened principal components."""
     X, y = to_arrays(faces)
     L_pca = whitening(X, n_components)
-    lmnn = learn_lmnn((X - X.mean(axis=0)) @ L_pca.T, y, push)
+    lmnn = learn_lmnn((X - X.mean(axis=0)) @ L_pca.T, y, push, trace)
     return scaled_map(X, lmnn.L @ L_pca, lmnn)

@@ -18,3 +18,6 @@ data/*
 .DS_Store
 .vscode/
 .idea/
+
+# Tuning results of every model (about 300 MB, scripts/tune.py makes them again)
+results/tuning/*.jsonl

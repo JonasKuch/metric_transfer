@@ -24,7 +24,11 @@ only says how similar two photos are, so it can also be used on people it has ne
 | SVM on LMNN features | yes | yes |
 
 LMNN learns $d_M^2(x,x') = (x-x')^\top M (x-x') = \|Lx-Lx'\|^2$ with $M = L^\top L$. "LMNN features"
-are the transformed photos $Lx$.
+are the transformed photos $Lx$. Its loss has three parts, and the last two weights are tuned:
+
+$$(1-\text{push})\cdot\text{pull} + \text{push}\cdot\text{hinge} + \text{trace}\cdot\mathrm{tr}(M)$$
+
+The trace norm $\mathrm{tr}(M) = \|L\|_F^2$ is a regulariser: it favours metrics that use few directions. A weight of 0 is plain LMNN.
 
 ## What we want to find out
 
@@ -81,26 +85,27 @@ Every method is tuned with the same procedure, not set to the same values.
 | Euclidean + kNN | k |
 | Mahalanobis + kNN | number of PCs, k |
 | LDA + kNN | number of PCs, number of directions, k |
-| LMNN + kNN | number of PCs, push weight, k |
+| LMNN + kNN | number of PCs, push weight, trace weight, k |
 | SVM on pixels | kernel, C, gamma |
 | SVM on whitened PCs | number of PCs, kernel, C, gamma |
 | SVM on LDA features | number of PCs, number of directions, kernel, C, gamma |
-| SVM on LMNN features | number of PCs, push weight, kernel, C, gamma |
+| SVM on LMNN features | number of PCs, push weight, trace weight, kernel, C, gamma |
 
 | Parameter | Tried in the pilots | Window for the final search |
 |---|---|---|
-| PCs, Mahalanobis + kNN | 10 to 300 | 30, 40, 50, 60, 70, 85, 100 |
-| PCs, SVM on whitened PCs | 10 to 300 | 30, 40, 50, 70, 100, 125, 150 |
-| PCs, LDA | 20 to 300 | 40, 50, 60, 70, 85, 100 |
-| LDA directions | 5, 10, 15, 20, 30, all | 10, 12, 15, 20, 25, 30, all |
-| PCs, LMNN | 20 to 200 | 40, 50, 60, 70, 85, 100 |
-| LMNN push weight (pull weight = 1 - push) | 0.003 to 0.7 | 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3 |
+| PCs (whitened, LDA, LMNN) | 10 to 300 | 10, 20, 30, 40, 50, 70, 100, 150 |
+| LDA directions | 5, 10, 15, 20, 30, all | 5, 7, 9, 12, 15, 19, 25, 30, all |
+| LMNN push weight (pull weight = 1 - push) | 0.003 to 0.7 | 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.6 |
+| LMNN trace weight | 0 to 3 (short trial) | 0, 0.1, 0.3, 1, 3 |
 | k in kNN | 1 (1 or 2 photos); 1, 3, 5 (5 photos); 1 to 10 (10 photos) | 1; 1, 3, 5; 1, 3, 5, 7, 9 |
 | SVM kernel | linear, RBF | linear, RBF |
-| SVM C | 0.1, 1, 10, 100 | 0.3, 1, 3, 10, 30, 100 |
-| SVM gamma (RBF, features scaled to total variance 1) | 0.3, 1, 3 | 0.3, 0.5, 1, 2 |
+| SVM C | 0.1, 1, 10, 100 | 0.3, 1, 3, 10, 30 |
+| SVM gamma (RBF, features scaled to total variance 1) | 0.3, 1, 3 | 0.3, 0.5, 1, 2, 4 |
 
-For 1 photo, the lowest push weight tried (0.003) was still the best, so the final window goes lower.
+For 1 photo, the lowest push weight tried (0.003) was still the best, so the final window goes lower. The windows are the
+same for 10, 20 and 40 training people (`scripts/tune.py`). Settings where LMNN maps all photos to one point are left out.
+
+With 1 photo per person, every SVM gives the same answers as the closest photo, so there is nothing to tune.
 
 - **Chosen separately for each number of photos** (1, 2, 5, 10), and for each combination of features
   and classifier. Ties in the kNN vote go to the closest photo.

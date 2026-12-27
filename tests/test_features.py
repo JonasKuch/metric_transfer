@@ -110,6 +110,33 @@ def test_lmnn_reports_a_collapse(training):
         learn_lmnn(*to_arrays(training), push=1e-5)
 
 
+def test_trace_penalty_is_added_to_the_loss_per_pair(training):
+    X, y = to_arrays(training)
+    L = np.random.default_rng(2).normal(size=(12, 12)) / 5
+    targets = target_neighbours(X, y)
+    plain, plain_gradient = lmnn_loss(L, X, y, targets, 0.3)
+    loss, gradient = lmnn_loss(L, X, y, targets, 0.3, trace=0.7)
+    assert loss == pytest.approx(plain + 0.7 * np.trace(L.T @ L))
+    np.testing.assert_allclose(gradient, plain_gradient + 0.7 * 2 * L)
+
+
+def test_trace_penalty_shrinks_the_metric(training):
+    X, y = to_arrays(training)
+    plain = learn_lmnn(X, y, push=0.1)
+    penalised = learn_lmnn(X, y, push=0.1, trace=0.1)
+    assert 0 < np.sum(penalised.L**2) < np.sum(plain.L**2)
+    with pytest.raises(LmnnCollapsed):
+        learn_lmnn(X, y, push=0.1, trace=1e4)
+
+
+def test_fit_lmnn_passes_the_trace_weight_on(training):
+    default, zero, penalised = (
+        fit_lmnn(training, 5, 0.1, *trace).lmnn.L for trace in [(), (0.0,), (0.1,)]
+    )
+    np.testing.assert_array_equal(default, zero)
+    assert np.sum(penalised**2) < np.sum(zero**2)
+
+
 def test_transform_only_changes_x(fit, training, new):
     before = to_arrays(new)[0]
     features = fit(training).transform(new)
