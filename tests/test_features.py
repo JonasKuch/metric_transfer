@@ -2,12 +2,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.spatial.distance import pdist
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 from metric_transfer.data import Face, to_arrays
 from metric_transfer.features import (
     LmnnCollapsed,
+    blend,
     fit_lda,
     fit_lmnn,
     fit_pixels,
@@ -22,6 +24,9 @@ FITS = {
     "whitened": lambda faces: fit_whitened(faces, 5),
     "lda": lambda faces: fit_lda(faces, 5, 2),
     "lmnn": lambda faces: fit_lmnn(faces, 5, push=0.1),
+    "blended": lambda faces: blend(
+        fit_whitened(faces, 5), fit_lda(faces, 5, 2), weight=0.3
+    ),
 }
 
 
@@ -178,3 +183,15 @@ def test_whitening_and_lda_match_scikit_learn(training, new, n_directions):
 def test_too_many_components_raise_an_error(training):
     with pytest.raises(ValueError, match="at most 9 components"):
         fit_whitened(training[:10], 10)
+
+
+@pytest.mark.parametrize("weight", [0, 0.3, 1])
+def test_blend_averages_the_squared_distances(training, new, weight):
+    def distances(feature_map):
+        return pdist(to_arrays(feature_map.transform(new))[0], "sqeuclidean")
+
+    whitened, learned = fit_whitened(training, 5), fit_lmnn(training, 5, push=0.1)
+    blended = blend(whitened, learned, weight)
+    expected = (1 - weight) * distances(whitened) + weight * distances(learned)
+    np.testing.assert_allclose(distances(blended), expected)
+    assert blended.lmnn is learned.lmnn

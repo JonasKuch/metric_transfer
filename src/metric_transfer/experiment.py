@@ -8,7 +8,7 @@ import json
 import os
 import time
 from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from functools import cache
 from math import fsum
 from pathlib import Path
@@ -25,6 +25,7 @@ from metric_transfer.data import (
 from metric_transfer.features import (
     FeatureMap,
     LmnnCollapsed,
+    blend,
     fit_lda,
     fit_lmnn,
     fit_pixels,
@@ -46,11 +47,12 @@ N_FOLDS = 5
 
 @dataclass(frozen=True)
 class FeatureSettings:
-    method: str  # pixels, whitened, lda or lmnn
+    method: str  # pixels, whitened, lda, lmnn, blended lda or blended lmnn
     n_components: int | None = None
     n_directions: int | None = None
     push: float | None = None
     trace: float | None = None
+    blend: float | None = None  # weight of the learned metric, the rest is whitening
 
     def fit(self, faces: list[Face]) -> FeatureMap:
         match self.method:
@@ -62,6 +64,12 @@ class FeatureSettings:
                 return fit_lda(faces, self.n_components, self.n_directions)
             case "lmnn":
                 return fit_lmnn(faces, self.n_components, self.push, self.trace)
+            case "blended lda" | "blended lmnn":
+                method = self.method.removeprefix("blended ")
+                learned = replace(self, method=method, blend=None).fit(faces)
+                return blend(
+                    fit_whitened(faces, self.n_components), learned, self.blend
+                )
         raise ValueError(f"Unknown method {self.method}.")
 
 

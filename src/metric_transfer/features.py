@@ -1,6 +1,6 @@
 """Learn feature maps x -> L (x - mean) from training faces.
 
-Pixels, whitened PCA, LDA and LMNN only differ in how they choose L. The Euclidean distance between
+Pixels, whitened PCA, LDA, LMNN and their blends only differ in how they choose L. The Euclidean distance between
 two mapped photos is the Mahalanobis distance with M = L^T L between the original ones.
 """
 
@@ -174,3 +174,12 @@ def fit_lmnn(
     L_pca = whitening(X, n_components)
     lmnn = learn_lmnn((X - X.mean(axis=0)) @ L_pca.T, y, push, trace)
     return scaled_map(X, lmnn.L @ L_pca, lmnn)
+
+
+def blend(whitened: FeatureMap, learned: FeatureMap, weight: float) -> FeatureMap:
+    """Pull a learned metric towards whitening: (1 - weight) * M_whitened + weight * M_learned.
+
+    Stacking the two L adds up their squared distances. Both maps must come from the same photos.
+    """
+    L = np.vstack([np.sqrt(1 - weight) * whitened.L, np.sqrt(weight) * learned.L])
+    return FeatureMap(whitened.mean, L, learned.lmnn)

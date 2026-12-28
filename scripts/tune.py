@@ -46,6 +46,9 @@ COMPONENTS = [10, 20, 30, 40, 50, 70, 100, 150]
 DIRECTIONS = [5, 7, 9, 12, 15, 19, 25, 30]  # and all
 PUSH = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.6]
 TRACE = [0, 0.1, 0.3, 1, 3]
+# Blends with whitening. Without it (weight 1) and with whitening only (0) are methods of their own
+BLEND = [0.1, 0.25, 0.5, 0.75]
+BLENDED_PUSH = [0.01, 0.1, 0.6]
 
 SVM = [
     ClassifierSettings("svm", C=C, gamma=gamma)
@@ -71,8 +74,23 @@ def feature_window(n_people: int, n_photos: int) -> list[FeatureSettings]:
         FeatureSettings("lmnn", n, push=push, trace=trace)
         for n, push, trace in product(components, PUSH, TRACE)
     ]
+    blended_lda = [
+        FeatureSettings("blended lda", n, lda_directions(n, n_people)[-1], blend=weight)
+        for n, weight in product(components, BLEND)
+    ]
+    blended_lmnn = [
+        FeatureSettings("blended lmnn", n, push=push, trace=0, blend=weight)
+        for n, push, weight in product(components, BLENDED_PUSH, BLEND)
+    ]
     whitened = [FeatureSettings("whitened", n) for n in components]
-    return [FeatureSettings("pixels"), *whitened, *lda, *lmnn]
+    return [
+        FeatureSettings("pixels"),
+        *whitened,
+        *lda,
+        *lmnn,
+        *blended_lda,
+        *blended_lmnn,
+    ]
 
 
 def lda_directions(n_components: int, n_people: int) -> list[int]:
@@ -170,8 +188,15 @@ def at_edge(chosen: Selected, n_people: int, n_photos: int) -> list[str]:
         "trace": features.trace == 0,
         "k": classifier.k == 1,
         "n_directions": features.n_directions == n_people - 1,
+        "blend": True,
     }
     return [name for name in edges if not limits.get(name)]
+
+
+def outcome(result: Result) -> str:
+    if result.collapsed:
+        return "collapsed"
+    return "converged" if result.converged else "not converged"
 
 
 def report(n_people: int, n_photos: int) -> None:
@@ -193,14 +218,13 @@ def report(n_people: int, n_photos: int) -> None:
             + (f"  <- at the edge: {', '.join(edges)}" if edges else "")
         )
     current = set(tasks)
-    lmnn = [
-        r for r in results if r.task in current and r.task.features.method == "lmnn"
-    ]
-    counts = Counter(
-        "collapsed" if r.collapsed else "converged" if r.converged else "not converged"
-        for r in lmnn
-    )
-    print(f"  LMNN fits: {dict(counts)}")
+    for method in ("lmnn", "blended lmnn"):
+        counts = Counter(
+            outcome(r)
+            for r in results
+            if r.task in current and r.task.features.method == method
+        )
+        print(f"  {method} fits: {dict(counts)}")
 
 
 def main() -> None:

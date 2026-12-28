@@ -1,4 +1,5 @@
-from dataclasses import replace
+import json
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,7 @@ from metric_transfer.experiment import (
     select,
     split_fold,
 )
+from metric_transfer.features import blend, fit_lda, fit_lmnn, fit_whitened
 from metric_transfer.recognition import accuracy_per_person, recognise_svm
 
 KNN = ClassifierSettings("knn", k=1)
@@ -29,6 +31,8 @@ ALL_FEATURES = [
     WHITENED,
     FeatureSettings("lda", 5, 2),
     LMNN,
+    FeatureSettings("blended lda", 5, 2, blend=0.3),
+    FeatureSettings("blended lmnn", 5, push=0.1, trace=0.1, blend=0.3),
 ]
 
 
@@ -73,6 +77,15 @@ def test_all_methods_get_the_same_photos(faces):
     assert len({tuple(result.scores[0].accuracy) for result in results}) == 1
 
 
+def test_blended_methods_blend_the_plain_ones_with_whitening(faces):
+    whitened = fit_whitened(faces, 5)
+    *_, lda, lmnn = (settings.fit(faces) for settings in ALL_FEATURES)
+    expected_lda = blend(whitened, fit_lda(faces, 5, 2), 0.3)
+    expected_lmnn = blend(whitened, fit_lmnn(faces, 5, 0.1, 0.1), 0.3)
+    np.testing.assert_allclose(lda.L, expected_lda.L)
+    np.testing.assert_allclose(lmnn.L, expected_lmnn.L)
+
+
 def test_scores_are_averaged_over_the_rounds(faces):
     training, new = split_fold(faces, task())
     new = WHITENED.fit(training).transform(new)
@@ -109,6 +122,14 @@ def test_results_survive_saving(faces, tmp_path):
     for result in results:
         save(result, path)
     assert load(path) == results
+
+
+def test_results_from_before_the_blend_still_count(tmp_path):
+    path = tmp_path / "results.jsonl"
+    old = asdict(Result(task(LMNN), ["A.jpg"], 1.0))
+    del old["task"]["features"]["blend"]
+    path.write_text(json.dumps(old) + "\n")
+    assert load(path)[0].task == task(LMNN)
 
 
 def test_only_an_unfinished_last_line_is_removed(tmp_path):
@@ -169,7 +190,7 @@ def test_select_keeps_the_methods_apart():
         result(features, 0, {"A": 0.5}, classifiers=(KNN, SVM))
         for features in ALL_FEATURES
     ]
-    assert len(select(results, tasks_of(results), {2: [KNN, SVM]})) == 8
+    assert len(select(results, tasks_of(results), {2: [KNN, SVM]})) == 12
 
 
 def test_select_leaves_out_settings_that_collapse_in_one_fold():

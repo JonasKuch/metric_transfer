@@ -22,6 +22,8 @@ only says how similar two photos are, so it can also be used on people it has ne
 | SVM | no | yes |
 | SVM on LDA features | yes | yes |
 | SVM on LMNN features | yes | yes |
+| Blended LDA or LMNN + kNN | yes | no |
+| SVM on blended LDA or LMNN features | yes | yes |
 
 LMNN learns $d_M^2(x,x') = (x-x')^\top M (x-x') = \|Lx-Lx'\|^2$ with $M = L^\top L$. "LMNN features"
 are the transformed photos $Lx$. Its loss has three parts, and the last two weights are tuned:
@@ -29,6 +31,12 @@ are the transformed photos $Lx$. Its loss has three parts, and the last two weig
 $$(1-\text{push})\cdot\text{pull} + \text{push}\cdot\text{hinge} + \text{trace}\cdot\mathrm{tr}(M)$$
 
 The trace norm $\mathrm{tr}(M) = \|L\|_F^2$ is a regulariser: it favours metrics that use few directions. A weight of 0 is plain LMNN.
+
+**Blended** metrics pull a learned metric towards whitening, which uses no labels and so cannot overfit to who is who:
+
+$$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
+
+Both parts have total variance 1. The weight $a$ is tuned; $a=0$ is whitening and $a=1$ is plain LDA or LMNN.
 
 ## What we want to find out
 
@@ -90,6 +98,8 @@ Every method is tuned with the same procedure, not set to the same values.
 | SVM on whitened PCs | number of PCs, kernel, C, gamma |
 | SVM on LDA features | number of PCs, number of directions, kernel, C, gamma |
 | SVM on LMNN features | number of PCs, push weight, trace weight, kernel, C, gamma |
+| Blended LDA (kNN or SVM) | number of PCs, blend weight, and k or kernel, C, gamma |
+| Blended LMNN (kNN or SVM) | number of PCs, push weight, blend weight, and k or kernel, C, gamma |
 
 | Parameter | Tried in the pilots | Window for the final search |
 |---|---|---|
@@ -97,6 +107,7 @@ Every method is tuned with the same procedure, not set to the same values.
 | LDA directions | 5, 10, 15, 20, 30, all | 5, 7, 9, 12, 15, 19, 25, 30, all |
 | LMNN push weight (pull weight = 1 - push) | 0.003 to 0.7 | 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.6 |
 | LMNN trace weight | 0 to 3 (short trial) | 0, 0.1, 0.3, 1, 3 |
+| Blend weight a | 0 to 1 (short trial) | 0.1, 0.25, 0.5, 0.75 |
 | k in kNN | 1 (1 or 2 photos); 1, 3, 5 (5 photos); 1 to 10 (10 photos) | 1; 1, 3, 5; 1, 3, 5, 7, 9 |
 | SVM kernel | linear, RBF | linear, RBF |
 | SVM C | 0.1, 1, 10, 100 | 0.3, 1, 3, 10, 30 |
@@ -104,6 +115,9 @@ Every method is tuned with the same procedure, not set to the same values.
 
 For 1 photo, the lowest push weight tried (0.003) was still the best, so the final window goes lower. The windows are the
 same for 10, 20 and 40 training people (`scripts/tune.py`). Settings where LMNN maps all photos to one point are left out.
+
+Blended LDA uses all directions. Blended LMNN uses push weights 0.01, 0.1 and 0.6 and no trace norm: accuracy was flat in both,
+and the blend already regularises.
 
 With 1 photo per person, every SVM gives the same answers as the closest photo, so there is nothing to tune.
 
