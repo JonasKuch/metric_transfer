@@ -98,7 +98,7 @@ Every method is tuned with the same procedure, not set to the same values.
 | SVM on whitened PCs | number of PCs, kernel, C, gamma |
 | SVM on LDA features | number of PCs, number of directions, kernel, C, gamma |
 | SVM on LMNN features | number of PCs, push weight, trace weight, kernel, C, gamma |
-| Blended LDA (kNN or SVM) | number of PCs, blend weight, and k or kernel, C, gamma |
+| Blended LDA (kNN or SVM) | number of PCs, number of directions, blend weight, and k or kernel, C, gamma |
 | Blended LMNN (kNN or SVM) | number of PCs, push weight, blend weight, and k or kernel, C, gamma |
 
 | Parameter | Tried in the pilots | Window for the final search |
@@ -116,8 +116,8 @@ Every method is tuned with the same procedure, not set to the same values.
 For 1 photo, the lowest push weight tried (0.003) was still the best, so the final window goes lower. The windows are the
 same for 10, 20 and 40 training people (`scripts/tune.py`). Settings where LMNN maps all photos to one point are left out.
 
-Blended LDA uses all directions. Blended LMNN uses push weights 0.01, 0.1 and 0.6 and no trace norm: accuracy was flat in both,
-and the blend already regularises.
+Blended LMNN uses push weights 0.001, 0.003, 0.01, 0.1 and 0.6 and no trace norm, which hardly helped plain LMNN. The blend
+already regularises.
 
 With 1 photo per person, every SVM gives the same answers as the closest photo, so there is nothing to tune.
 

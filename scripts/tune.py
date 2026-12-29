@@ -48,7 +48,7 @@ PUSH = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.6]
 TRACE = [0, 0.1, 0.3, 1, 3]
 # Blends with whitening. Without it (weight 1) and with whitening only (0) are methods of their own
 BLEND = [0.1, 0.25, 0.5, 0.75]
-BLENDED_PUSH = [0.01, 0.1, 0.6]
+BLENDED_PUSH = [0.001, 0.003, 0.01, 0.1, 0.6]
 
 SVM = [
     ClassifierSettings("svm", C=C, gamma=gamma)
@@ -75,8 +75,10 @@ def feature_window(n_people: int, n_photos: int) -> list[FeatureSettings]:
         for n, push, trace in product(components, PUSH, TRACE)
     ]
     blended_lda = [
-        FeatureSettings("blended lda", n, lda_directions(n, n_people)[-1], blend=weight)
-        for n, weight in product(components, BLEND)
+        FeatureSettings("blended lda", n, directions, blend=weight)
+        for n in components
+        for directions in lda_directions(n, n_people)
+        for weight in BLEND
     ]
     blended_lmnn = [
         FeatureSettings("blended lmnn", n, push=push, trace=0, blend=weight)
