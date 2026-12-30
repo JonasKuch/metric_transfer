@@ -1,5 +1,30 @@
 @AGENTS.md
 
+# Stay on the storyline
+
+`STORYLINE.md` defines the question, the main comparison and what is only an outlook.
+
+- Read it before planning, making figures or writing text.
+- Say in every plan which part of it the work serves.
+- The highest number is not automatically the main message. If results pull away from the
+  storyline, or another file contradicts it, ask me before changing the focus.
+- If results change a number or claim in it, update it in the same change.
+
+## Writing the report
+1. First an outline: one message per paragraph, with its storyline row and its figure or
+   number. Write no text before I approve it.
+2. Take every number from the saved results (`results/`), not from older notes. Final claims
+   use the test results.
+3. Keep measured results and our explanations apart, as in `STORYLINE.md`.
+4. Give `STORYLINE.md`, the approved outline and these rules to every agent that writes or reviews.
+5. Afterwards, a separate reviewer checks only two things: does each paragraph serve the
+   storyline, and is each claim backed by a result or a source?
+
+# Git
+
+Commit or push only when I specifically ask for it. Never add a Claude signature
+or co-author line.
+
 # Second opinions from Codex
 
 Use the Codex CLI as an independent reviewer of plans and code.
@@ -25,6 +50,7 @@ Before presenting a non-trivial plan for approval, get Codex's critique:
 codex exec --sandbox read-only - <<'EOF'
 Critique this plan against the codebase. Look for wrong assumptions,
 missing steps and risks. Say what could be simpler or left out.
+Also check that it serves the question and main comparison in STORYLINE.md.
 Do not edit anything.
 
 <full plan here>

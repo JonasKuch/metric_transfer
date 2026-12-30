@@ -19,5 +19,5 @@ data/*
 .vscode/
 .idea/
 
-# Tuning results of every model (about 300 MB, scripts/tune.py makes them again)
-results/tuning/*.jsonl
+# Every trained model (about 680 MB, scripts/tune.py makes them again)
+results/tuning/

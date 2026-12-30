@@ -12,8 +12,10 @@ from metric_transfer.experiment import (
     Result,
     Score,
     Task,
+    bootstrap_interval,
     file_names,
     load,
+    load_selected,
     run_task,
     save,
     select,
@@ -152,7 +154,9 @@ def test_only_an_unfinished_last_line_is_removed(tmp_path):
 
 def result(features, fold, accuracy, seed=0, classifiers=(KNN,)):
     scores = [Score(2, classifier, accuracy) for classifier in classifiers]
-    return Result(task(features, fold, seed=seed), [], 1.0, scores=scores)
+    return Result(
+        task(features, fold, seed=seed), [], 1.0, known_accuracy=0.5, scores=scores
+    )
 
 
 def tasks_of(results):
@@ -222,3 +226,36 @@ def test_select_needs_every_result_exactly_once():
         select([*results, results[0]], tasks, {2: [KNN]})
     with pytest.raises(ValueError, match="Classifiers are missing"):
         select(results, tasks, {2: [KNN, SVM]})
+
+
+def test_select_only_considers_the_given_tasks_and_classifiers():
+    small = result(SMALL, 0, {"A": 0.1}, classifiers=(KNN, SVM))
+    large = result(LARGE, 0, {"A": 0.9}, classifiers=(KNN, SVM))
+    (best,) = select([small, large], [small.task], {2: [SVM]})
+    assert (best.features, best.classifier) == (SMALL, SVM)
+
+
+def test_selected_settings_describe_their_fits_and_survive_saving(tmp_path):
+    fits = [
+        replace(result(LMNN, 0, {"A": 0.5}), known_accuracy=0.6, converged=True),
+        replace(result(LMNN, 1, {"B": 0.5}), known_accuracy=0.8, converged=False),
+    ]
+    selected = select(fits, tasks_of(fits), {2: [KNN]})
+    assert selected[0].known_accuracy == pytest.approx(0.7)
+    assert selected[0].unconverged_folds == [1]
+
+    path = tmp_path / "selected.json"
+    path.write_text(json.dumps([asdict(chosen) for chosen in selected]))
+    assert load_selected(path) == selected
+
+
+# ---- error bars ------------------------------------------------------------------------------
+
+
+def test_bootstrap_interval_agrees_with_the_standard_error():
+    values = np.random.default_rng(0).normal(size=2000)
+    error = 1.96 * values.std() / len(values) ** 0.5
+    expected = values.mean() - error, values.mean() + error
+    assert bootstrap_interval(values) == pytest.approx(expected, abs=0.1 * error)
+    assert bootstrap_interval(values) == bootstrap_interval(values)
+    assert bootstrap_interval([0.5] * 10) == (0.5, 0.5)

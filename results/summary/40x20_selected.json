@@ -78,7 +78,9 @@
    "Saddam Hussein": 0.27692307692307694,
    "Tom Daschle": 0.09333333333333334,
    "Tom Ridge": 0.11304347826086955
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -159,7 +161,9 @@
    "Saddam Hussein": 0.27692307692307694,
    "Tom Daschle": 0.09333333333333334,
    "Tom Ridge": 0.11304347826086955
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -240,7 +244,9 @@
    "Saddam Hussein": 0.3,
    "Tom Daschle": 0.1733333333333333,
    "Tom Ridge": 0.15652173913043477
-  }
+  },
+  "known_accuracy": 0.3585,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -321,7 +327,9 @@
    "Saddam Hussein": 0.3,
    "Tom Daschle": 0.1733333333333333,
    "Tom Ridge": 0.15652173913043477
-  }
+  },
+  "known_accuracy": 0.3585,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -402,7 +410,9 @@
    "Saddam Hussein": 0.4076923076923077,
    "Tom Daschle": 0.22666666666666666,
    "Tom Ridge": 0.43478260869565216
-  }
+  },
+  "known_accuracy": 0.53825,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -483,7 +493,9 @@
    "Saddam Hussein": 0.4076923076923077,
    "Tom Daschle": 0.22666666666666666,
    "Tom Ridge": 0.43478260869565216
-  }
+  },
+  "known_accuracy": 0.53825,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -564,7 +576,9 @@
    "Saddam Hussein": 0.33076923076923076,
    "Tom Daschle": 0.36000000000000004,
    "Tom Ridge": 0.32173913043478264
-  }
+  },
+  "known_accuracy": 0.53975,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -645,7 +659,9 @@
    "Saddam Hussein": 0.33076923076923076,
    "Tom Daschle": 0.36000000000000004,
    "Tom Ridge": 0.32173913043478264
-  }
+  },
+  "known_accuracy": 0.53975,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -726,7 +742,9 @@
    "Saddam Hussein": 0.2923076923076923,
    "Tom Daschle": 0.27999999999999997,
    "Tom Ridge": 0.3434782608695652
-  }
+  },
+  "known_accuracy": 0.46725000000000005,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -807,7 +825,9 @@
    "Saddam Hussein": 0.2923076923076923,
    "Tom Daschle": 0.27999999999999997,
    "Tom Ridge": 0.3434782608695652
-  }
+  },
+  "known_accuracy": 0.46725000000000005,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -888,7 +908,9 @@
    "Saddam Hussein": 0.3384615384615385,
    "Tom Daschle": 0.30666666666666664,
    "Tom Ridge": 0.30869565217391304
-  }
+  },
+  "known_accuracy": 0.5425,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 1,
@@ -969,7 +991,9 @@
    "Saddam Hussein": 0.3384615384615385,
    "Tom Daschle": 0.30666666666666664,
    "Tom Ridge": 0.30869565217391304
-  }
+  },
+  "known_accuracy": 0.5425,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1050,7 +1074,9 @@
    "Saddam Hussein": 0.3769230769230769,
    "Tom Daschle": 0.16,
    "Tom Ridge": 0.1869565217391304
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1131,7 +1157,9 @@
    "Saddam Hussein": 0.4230769230769231,
    "Tom Daschle": 0.18666666666666668,
    "Tom Ridge": 0.2391304347826087
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1212,7 +1240,9 @@
    "Saddam Hussein": 0.3923076923076923,
    "Tom Daschle": 0.22666666666666666,
    "Tom Ridge": 0.19130434782608696
-  }
+  },
+  "known_accuracy": 0.35,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1293,7 +1323,9 @@
    "Saddam Hussein": 0.4,
    "Tom Daschle": 0.2533333333333333,
    "Tom Ridge": 0.21739130434782608
-  }
+  },
+  "known_accuracy": 0.35,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1374,7 +1406,9 @@
    "Saddam Hussein": 0.5153846153846154,
    "Tom Daschle": 0.3666666666666667,
    "Tom Ridge": 0.35652173913043483
-  }
+  },
+  "known_accuracy": 0.5727499999999999,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1455,7 +1489,9 @@
    "Saddam Hussein": 0.5538461538461539,
    "Tom Daschle": 0.3866666666666666,
    "Tom Ridge": 0.3826086956521739
-  }
+  },
+  "known_accuracy": 0.5727499999999999,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1536,7 +1572,9 @@
    "Saddam Hussein": 0.43076923076923085,
    "Tom Daschle": 0.5133333333333333,
    "Tom Ridge": 0.24782608695652172
-  }
+  },
+  "known_accuracy": 0.53975,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1617,7 +1655,9 @@
    "Saddam Hussein": 0.46153846153846156,
    "Tom Daschle": 0.47333333333333333,
    "Tom Ridge": 0.2739130434782609
-  }
+  },
+  "known_accuracy": 0.53975,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1698,7 +1738,9 @@
    "Saddam Hussein": 0.5384615384615385,
    "Tom Daschle": 0.37333333333333335,
    "Tom Ridge": 0.3478260869565217
-  }
+  },
+  "known_accuracy": 0.511,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1779,7 +1821,9 @@
    "Saddam Hussein": 0.6076923076923076,
    "Tom Daschle": 0.3533333333333334,
    "Tom Ridge": 0.3652173913043478
-  }
+  },
+  "known_accuracy": 0.511,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1860,7 +1904,9 @@
    "Saddam Hussein": 0.49230769230769234,
    "Tom Daschle": 0.4066666666666666,
    "Tom Ridge": 0.30434782608695654
-  }
+  },
+  "known_accuracy": 0.6042500000000001,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 2,
@@ -1941,7 +1987,9 @@
    "Serena Williams": 0.40714285714285714,
    "Silvio Berlusconi": 0.2565217391304348,
    "Vicente Fox": 0.5136363636363637
-  }
+  },
+  "known_accuracy": 0.56925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2022,7 +2070,9 @@
    "Saddam Hussein": 0.6,
    "Tom Daschle": 0.24666666666666667,
    "Tom Ridge": 0.3043478260869565
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2103,7 +2153,9 @@
    "Saddam Hussein": 0.6,
    "Tom Daschle": 0.3066666666666667,
    "Tom Ridge": 0.3173913043478261
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2184,7 +2236,9 @@
    "Saddam Hussein": 0.5615384615384615,
    "Tom Daschle": 0.3533333333333334,
    "Tom Ridge": 0.29130434782608694
-  }
+  },
+  "known_accuracy": 0.35,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2265,7 +2319,9 @@
    "Saddam Hussein": 0.6307692307692309,
    "Tom Daschle": 0.5133333333333333,
    "Tom Ridge": 0.4608695652173913
-  }
+  },
+  "known_accuracy": 0.35,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2346,7 +2402,9 @@
    "Saddam Hussein": 0.6076923076923076,
    "Tom Daschle": 0.47333333333333333,
    "Tom Ridge": 0.39565217391304347
-  }
+  },
+  "known_accuracy": 0.5727499999999999,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2427,7 +2485,9 @@
    "Saddam Hussein": 0.676923076923077,
    "Tom Daschle": 0.5533333333333333,
    "Tom Ridge": 0.48695652173913045
-  }
+  },
+  "known_accuracy": 0.5587500000000001,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2508,7 +2568,9 @@
    "Saddam Hussein": 0.5153846153846154,
    "Tom Daschle": 0.6,
    "Tom Ridge": 0.32173913043478264
-  }
+  },
+  "known_accuracy": 0.53975,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2589,7 +2651,9 @@
    "Serena Williams": 0.5785714285714286,
    "Silvio Berlusconi": 0.39565217391304347,
    "Vicente Fox": 0.5818181818181818
-  }
+  },
+  "known_accuracy": 0.583,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2670,7 +2734,9 @@
    "Saddam Hussein": 0.6384615384615385,
    "Tom Daschle": 0.45999999999999996,
    "Tom Ridge": 0.4130434782608695
-  }
+  },
+  "known_accuracy": 0.511,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2751,7 +2817,9 @@
    "Saddam Hussein": 0.7076923076923077,
    "Tom Daschle": 0.56,
    "Tom Ridge": 0.5956521739130435
-  }
+  },
+  "known_accuracy": 0.52575,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2832,7 +2900,9 @@
    "Serena Williams": 0.48571428571428565,
    "Silvio Berlusconi": 0.3652173913043478,
    "Vicente Fox": 0.43636363636363634
-  }
+  },
+  "known_accuracy": 0.56925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 5,
@@ -2913,7 +2983,9 @@
    "Serena Williams": 0.5880952380952381,
    "Silvio Berlusconi": 0.4130434782608695,
    "Vicente Fox": 0.6090909090909091
-  }
+  },
+  "known_accuracy": 0.56925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -2994,7 +3066,9 @@
    "Saddam Hussein": 0.6615384615384615,
    "Tom Daschle": 0.4000000000000001,
    "Tom Ridge": 0.3521739130434782
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3075,7 +3149,9 @@
    "Saddam Hussein": 0.7230769230769232,
    "Tom Daschle": 0.5533333333333333,
    "Tom Ridge": 0.5608695652173912
-  }
+  },
+  "known_accuracy": 0.33925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3156,7 +3232,9 @@
    "Saddam Hussein": 0.6461538461538462,
    "Tom Daschle": 0.4933333333333333,
    "Tom Ridge": 0.37391304347826093
-  }
+  },
+  "known_accuracy": 0.35925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3237,7 +3315,9 @@
    "Saddam Hussein": 0.776923076923077,
    "Tom Daschle": 0.62,
    "Tom Ridge": 0.6260869565217391
-  }
+  },
+  "known_accuracy": 0.34325,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3318,7 +3398,9 @@
    "Saddam Hussein": 0.6615384615384615,
    "Tom Daschle": 0.7,
    "Tom Ridge": 0.5217391304347826
-  }
+  },
+  "known_accuracy": 0.5727499999999999,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3399,7 +3481,9 @@
    "Saddam Hussein": 0.7384615384615385,
    "Tom Daschle": 0.62,
    "Tom Ridge": 0.6478260869565216
-  }
+  },
+  "known_accuracy": 0.53575,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3480,7 +3564,9 @@
    "Serena Williams": 0.5071428571428571,
    "Silvio Berlusconi": 0.34782608695652173,
    "Vicente Fox": 0.5318181818181819
-  }
+  },
+  "known_accuracy": 0.5945,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3561,7 +3647,9 @@
    "Serena Williams": 0.7119047619047618,
    "Silvio Berlusconi": 0.3695652173913043,
    "Vicente Fox": 0.7090909090909091
-  }
+  },
+  "known_accuracy": 0.462,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3642,7 +3730,9 @@
    "Saddam Hussein": 0.6923076923076923,
    "Tom Daschle": 0.6333333333333333,
    "Tom Ridge": 0.5217391304347826
-  }
+  },
+  "known_accuracy": 0.493,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3723,7 +3813,9 @@
    "Saddam Hussein": 0.7615384615384616,
    "Tom Daschle": 0.7466666666666666,
    "Tom Ridge": 0.7478260869565216
-  }
+  },
+  "known_accuracy": 0.47850000000000004,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3804,7 +3896,9 @@
    "Serena Williams": 0.4976190476190476,
    "Silvio Berlusconi": 0.3391304347826087,
    "Vicente Fox": 0.55
-  }
+  },
+  "known_accuracy": 0.56925,
+  "unconverged_folds": []
  },
  {
   "n_enrolled": 10,
@@ -3885,6 +3979,8 @@
    "Saddam Hussein": 0.7384615384615385,
    "Tom Daschle": 0.72,
    "Tom Ridge": 0.7391304347826086
-  }
+  },
+  "known_accuracy": 0.534,
+  "unconverged_folds": []
  }
 ]

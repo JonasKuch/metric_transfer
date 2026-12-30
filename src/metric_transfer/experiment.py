@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, field, replace
 from functools import cache
 from math import fsum
 from pathlib import Path
+from statistics import fmean
 
 import numpy as np
 
@@ -245,11 +246,26 @@ class Selected:
     features: FeatureSettings
     classifier: ClassifierSettings
     accuracy: dict[str, float]  # per validation person, over all folds
+    known_accuracy: float  # leave-one-out on the training photos, mean over the folds
+    unconverged_folds: list[int]  # only LMNN can have some
 
     @property
     def mean_accuracy(self) -> float:
         # fsum does not depend on the order, so equal settings tie exactly
         return fsum(self.accuracy.values()) / len(self.accuracy)
+
+
+def load_selected(path: Path) -> list[Selected]:
+    return [
+        Selected(
+            **saved
+            | {
+                "features": FeatureSettings(**saved["features"]),
+                "classifier": ClassifierSettings(**saved["classifier"]),
+            }
+        )
+        for saved in json.loads(path.read_text())
+    ]
 
 
 def select(
@@ -264,9 +280,10 @@ def select(
     results = [result for result in results if result.task in expected]
     check_complete(results, tasks, classifiers)
 
-    collapsed = {result.task.features for result in results if result.collapsed}
+    fits = defaultdict(list)  # one per fold
     accuracy = defaultdict(dict)  # one accuracy per person, collected over the folds
     for result in results:
+        fits[result.task.features].append(result)
         for score in result.scores:
             key = result.task.features, score.n_enrolled, score.classifier
             accuracy[key] |= score.accuracy
@@ -274,14 +291,19 @@ def select(
     best = {}
     for n_enrolled, settings in classifiers.items():
         for features in dict.fromkeys(task.features for task in tasks):
-            if features in collapsed:
+            folds = fits[features]
+            if any(fit.collapsed for fit in folds):
                 continue
+            known_accuracy = fmean(fit.known_accuracy for fit in folds)
+            unconverged = sorted(f.task.fold for f in folds if f.converged is False)
             for classifier in settings:
                 candidate = Selected(
                     n_enrolled,
                     features,
                     classifier,
                     accuracy[features, n_enrolled, classifier],
+                    known_accuracy,
+                    unconverged,
                 )
                 method = n_enrolled, features.method, classifier.method
                 if (
@@ -304,3 +326,16 @@ def check_complete(
         tried = {(score.n_enrolled, score.classifier) for score in result.scores}
         if not result.collapsed and not expected <= tried:
             raise ValueError(f"Classifiers are missing in the result of {result.task}.")
+
+
+# ---- error bars ------------------------------------------------------------------------------
+
+N_REDRAWS = 10_000
+
+
+def bootstrap_interval(values: list[float], seed: int = 0) -> tuple[float, float]:
+    """Return the 95% interval of the mean if we had other people, from one value per person."""
+    rng = np.random.default_rng(seed)
+    redraws = rng.choice(values, size=(N_REDRAWS, len(values)))
+    low, high = np.percentile(redraws.mean(axis=1), [2.5, 97.5])
+    return float(low), float(high)

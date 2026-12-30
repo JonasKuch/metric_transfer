@@ -4,7 +4,8 @@ Usage: uv run python scripts/tune.py [--photos 20] [--jobs 6]
 
 Learns from 10, 20 and 40 people, and tunes each size on its own. Appends every finished model to
 results/tuning/<people>x<photos>.jsonl, and continues from there if it is started again. Then
-writes the best settings to results/tuning/<people>x<photos>_selected.json.
+writes the best settings to results/summary/<people>x<photos>_selected.json, and small files for
+the figures next to it. Git ignores results/tuning/ (too big) and keeps results/summary/.
 
 After changing the code or the classifier windows, delete results/tuning/ first.
 """
@@ -35,7 +36,9 @@ from metric_transfer.experiment import (
     split_fold,
 )
 
-RESULTS = Path(__file__).resolve().parents[1] / "results" / "tuning"
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+TUNING = RESULTS / "tuning"
+SUMMARY = RESULTS / "summary"
 SEED = 0
 N_ROUNDS = 10
 N_PEOPLE = [10, 20, 40]
@@ -112,7 +115,7 @@ def list_tasks(n_people: int, n_photos: int) -> list[Task]:
 
 
 def result_file(n_people: int, n_photos: int) -> Path:
-    return RESULTS / f"{n_people}x{n_photos}.jsonl"
+    return TUNING / f"{n_people}x{n_photos}.jsonl"
 
 
 def load_current(n_people: int, n_photos: int) -> list[Result]:
@@ -201,14 +204,101 @@ def outcome(result: Result) -> str:
     return "converged" if result.converged else "not converged"
 
 
+# The figures show the best settings for every value on the x-axis. These files also fix the
+# settings for the test, which never chooses again.
+
+
+def best_by_components(results: list[Result], tasks: list[Task]) -> list[Selected]:
+    """Whitening and LMNN with 10 enrolled photos, tuned for every number of components."""
+    return [
+        chosen
+        for n in COMPONENTS
+        for chosen in select(
+            results,
+            [
+                task
+                for task in tasks
+                if task.features.method in ("whitened", "lmnn")
+                and task.features.n_components == n
+            ],
+            {10: CLASSIFIERS[10]},
+        )
+    ]
+
+
+def best_by_blend(results: list[Result], tasks: list[Task]) -> list[Selected]:
+    """Both blends, tuned for every weight. The ends 0 and 1 are methods of their own."""
+    return [
+        chosen
+        for weight in BLEND
+        for chosen in select(
+            results,
+            [task for task in tasks if task.features.blend == weight],
+            {n: CLASSIFIERS[n] for n in (1, 10)},
+        )
+    ]
+
+
+def fixed_by_blend(results: list[Result], tasks: list[Task]) -> list[Selected]:
+    """Whitening, blended LMNN and LMNN with the same settings, so that only the weight changes."""
+    n_components, push = 100, 0.1
+    settings = [
+        FeatureSettings("whitened", n_components),
+        *(
+            FeatureSettings(
+                "blended lmnn", n_components, push=push, trace=0, blend=weight
+            )
+            for weight in BLEND
+        ),
+        FeatureSettings("lmnn", n_components, push=push, trace=0),
+    ]
+    return [
+        chosen
+        for features in settings
+        for chosen in select(
+            results,
+            [task for task in tasks if task.features == features],
+            {10: [ClassifierSettings("knn", k=5)]},
+        )
+    ]
+
+
+def selected_losses(
+    results: list[Result], tasks: list[Task], selected: list[Selected]
+) -> list[dict]:
+    """The loss curve of every fold, for the LMNN chosen for kNN with 10 enrolled photos."""
+    (features,) = (
+        chosen.features
+        for chosen in selected
+        if (chosen.n_enrolled, chosen.features.method, chosen.classifier.method)
+        == (10, "lmnn", "knn")
+    )
+    wanted = [task for task in tasks if task.features == features]
+    fits = sorted((r for r in results if r.task in wanted), key=lambda r: r.task.fold)
+    return [
+        {"fold": r.task.fold, "converged": r.converged, "losses": r.losses}
+        for r in fits
+    ]
+
+
 def report(n_people: int, n_photos: int) -> None:
     """Select the best settings, save them and print them."""
     tasks = list_tasks(n_people, n_photos)
-    file = result_file(n_people, n_photos)
     results = load_current(n_people, n_photos)
     selected = select(results, tasks, CLASSIFIERS)
-    file.with_name(f"{file.stem}_selected.json").write_text(
-        json.dumps([asdict(chosen) for chosen in selected], indent=1)
+    curves = {
+        "selected": selected,
+        "by_components": best_by_components(results, tasks),
+        "by_blend": best_by_blend(results, tasks),
+        "by_blend_fixed": fixed_by_blend(results, tasks),
+    }
+    size = f"{n_people}x{n_photos}"
+    for name, points in curves.items():
+        (SUMMARY / f"{size}_{name}.json").write_text(
+            json.dumps([asdict(chosen) for chosen in points], indent=1)
+        )
+    (SUMMARY / f"{size}_losses.json").write_text(
+        json.dumps(selected_losses(results, tasks, selected))
     )
 
     print(f"\n{n_people} training people, {n_photos} photos each")
@@ -235,7 +325,8 @@ def main() -> None:
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
 
-    RESULTS.mkdir(parents=True, exist_ok=True)
+    for folder in (TUNING, SUMMARY):
+        folder.mkdir(parents=True, exist_ok=True)
     run_missing([t for n in N_PEOPLE for t in list_tasks(n, args.photos)], args.jobs)
     for n_people in N_PEOPLE:
         report(n_people, args.photos)
