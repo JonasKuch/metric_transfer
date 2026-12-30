@@ -133,8 +133,10 @@ With 1 photo per person, every SVM gives the same answers as the closest photo, 
 | `src/metric_transfer/` | reusable code: data, metrics, evaluation, plots |
 | `scripts/` | experiments, each writes to `results/` |
 | `notebooks/` | load results, make figures, interpret |
-| `results/summary/` | best settings, accuracies and loss curves, all the notebooks need |
+| `results/summary/` | best settings, accuracies and loss curves from tuning |
+| `results/test_summary/` | results on the 81 test people, made once by `scripts/test.py` |
 | `results/figures/` | figures, made by the notebooks |
+| `results/test/`, `results/dry_run/` | every fit of the final test and of its dry run (not committed) |
 | `results/tuning/` | every trained model, about 680 MB (not committed, `scripts/tune.py` makes them again) |
 | `tests/` | checks, e.g. the LMNN gradient and no shared people between splits |
 | `resources/` | guidelines, papers, `protocol_explained.md`: the experiment step by step, `report_points.md`: arguments for the report |

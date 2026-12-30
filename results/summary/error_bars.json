@@ -1,0 +1,112 @@
+{
+ "halves": [
+  {
+   "training_people": 10,
+   "photos": 2,
+   "quantity": "accuracy",
+   "real_error": 3.62,
+   "predicted_error": 3.63,
+   "ratio": 1.0
+  },
+  {
+   "training_people": 10,
+   "photos": 2,
+   "quantity": "gain over whitening",
+   "real_error": 1.8,
+   "predicted_error": 1.74,
+   "ratio": 1.04
+  },
+  {
+   "training_people": 10,
+   "photos": 2,
+   "quantity": "gain over the SVM",
+   "real_error": 2.42,
+   "predicted_error": 2.32,
+   "ratio": 1.04
+  },
+  {
+   "training_people": 10,
+   "photos": 10,
+   "quantity": "accuracy",
+   "real_error": 4.6,
+   "predicted_error": 4.71,
+   "ratio": 0.98
+  },
+  {
+   "training_people": 10,
+   "photos": 10,
+   "quantity": "gain over whitening",
+   "real_error": 2.35,
+   "predicted_error": 2.49,
+   "ratio": 0.95
+  },
+  {
+   "training_people": 10,
+   "photos": 10,
+   "quantity": "gain over the SVM",
+   "real_error": 3.06,
+   "predicted_error": 3.53,
+   "ratio": 0.87
+  },
+  {
+   "training_people": 40,
+   "photos": 2,
+   "quantity": "accuracy",
+   "real_error": 5.83,
+   "predicted_error": 5.73,
+   "ratio": 1.02
+  },
+  {
+   "training_people": 40,
+   "photos": 2,
+   "quantity": "gain over whitening",
+   "real_error": 4.18,
+   "predicted_error": 4.45,
+   "ratio": 0.94
+  },
+  {
+   "training_people": 40,
+   "photos": 2,
+   "quantity": "gain over the SVM",
+   "real_error": 4.33,
+   "predicted_error": 4.4,
+   "ratio": 0.98
+  },
+  {
+   "training_people": 40,
+   "photos": 10,
+   "quantity": "accuracy",
+   "real_error": 7.44,
+   "predicted_error": 7.15,
+   "ratio": 1.04
+  },
+  {
+   "training_people": 40,
+   "photos": 10,
+   "quantity": "gain over whitening",
+   "real_error": 4.64,
+   "predicted_error": 5.18,
+   "ratio": 0.9
+  },
+  {
+   "training_people": 40,
+   "photos": 10,
+   "quantity": "gain over the SVM",
+   "real_error": 5.15,
+   "predicted_error": 5.79,
+   "ratio": 0.89
+  }
+ ],
+ "simulation": [
+  {
+   "unit": "7 groups",
+   "contains_truth": 0.877,
+   "mean_width": 5.18
+  },
+  {
+   "unit": "81 people",
+   "contains_truth": 0.939,
+   "mean_width": 5.74
+  }
+ ]
+}

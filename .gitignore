@@ -21,3 +21,7 @@ data/*
 
 # Every trained model (about 680 MB, scripts/tune.py makes them again)
 results/tuning/
+
+# Every fit of the final test and of its dry run (scripts/test.py makes them again)
+results/test/
+results/dry_run/

@@ -16,6 +16,7 @@ PHOTO_DIR = DATA_DIR / "lfw_home" / "lfw_funneled"
 
 MIN_DEVELOPMENT_PHOTOS = 20
 MAX_ENROLLED = 10
+TEST_PHOTOS = range(MAX_ENROLLED + 1, MIN_DEVELOPMENT_PHOTOS)  # at least one to score
 
 FACE_BOX = (78, 70, 172, 195)  # left, top, right, bottom: scikit-learn's LFW crop
 IMAGE_SHAPE = (62, 47)  # height, width
@@ -82,6 +83,21 @@ def load_development_faces() -> list[Face]:
         if len(files) >= MIN_DEVELOPMENT_PHOTOS
         for file in files
     ]
+
+
+def load_test_faces() -> list[Face]:
+    """Load all photos of the test people. Only for the final test, which runs once."""
+    return [
+        load_face(person, file)
+        for person, files in photo_files().items()
+        if len(files) in TEST_PHOTOS
+        for file in files
+    ]
+
+
+def count_test_photos() -> list[int]:
+    """Return the number of photos of every test person, without opening any."""
+    return [len(files) for files in photo_files().values() if len(files) in TEST_PHOTOS]
 
 
 # ---- splitting and drawing -------------------------------------------------------------------

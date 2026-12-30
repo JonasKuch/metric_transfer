@@ -8,6 +8,7 @@ import json
 import os
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from functools import cache
 from math import fsum
@@ -208,13 +209,24 @@ def score_classifiers(
 # ---- saving ----------------------------------------------------------------------------------
 
 
-def save(result: Result, path: Path) -> None:
-    """Append the result as one line of JSON."""
+def save(result, path: Path) -> None:
+    """Append the result, any dataclass, as one line of JSON."""
     with path.open("a") as file:
         file.write(json.dumps(asdict(result)) + "\n")
 
 
-def load(path: Path) -> list[Result]:
+def parse_score(saved: dict) -> Score:
+    return Score(**saved | {"classifier": ClassifierSettings(**saved["classifier"])})
+
+
+def parse(saved: dict) -> Result:
+    features = FeatureSettings(**saved["task"]["features"])
+    task = Task(**saved["task"] | {"features": features})
+    scores = [parse_score(score) for score in saved["scores"]]
+    return Result(**saved | {"task": task, "scores": scores})
+
+
+def load(path: Path, parse: Callable = parse) -> list:
     """Load all results. A last line cut off by an interruption is removed from the file."""
     if not path.exists():
         return []
@@ -223,16 +235,6 @@ def load(path: Path) -> list[Result]:
     if complete < len(content):
         os.truncate(path, complete)
     return [parse(json.loads(line)) for line in content[:complete].splitlines()]
-
-
-def parse(saved: dict) -> Result:
-    features = FeatureSettings(**saved["task"]["features"])
-    task = Task(**saved["task"] | {"features": features})
-    scores = [
-        Score(**score | {"classifier": ClassifierSettings(**score["classifier"])})
-        for score in saved["scores"]
-    ]
-    return Result(**saved | {"task": task, "scores": scores})
 
 
 # ---- selection -------------------------------------------------------------------------------
@@ -253,6 +255,17 @@ class Selected:
     def mean_accuracy(self) -> float:
         # fsum does not depend on the order, so equal settings tie exactly
         return fsum(self.accuracy.values()) / len(self.accuracy)
+
+    def interval(self) -> tuple[float, float]:
+        return bootstrap_interval(list(self.accuracy.values()))
+
+    def gain_over(self, other: "Selected") -> tuple[float, tuple[float, float]]:
+        """Return the mean difference per person, and its interval."""
+        assert self.accuracy.keys() == other.accuracy.keys()
+        gains = [
+            self.accuracy[person] - other.accuracy[person] for person in other.accuracy
+        ]
+        return fmean(gains), bootstrap_interval(gains)
 
 
 def load_selected(path: Path) -> list[Selected]:
