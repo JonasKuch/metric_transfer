@@ -13,14 +13,32 @@
 ## Writing the report
 Priority 1: it reads as written by a human. Use `resources/papers/Notes 2.pdf` as the model for how I explain things.
 
-1. **Outline:** propose it in the chat, adapt it to my comments, have Codex review it, then wait for my approval.
+1. **Outline:** draft it, have Codex review it and fix the valid points. Then propose it in the chat,
+   with what you rejected and why. Adapt it to my comments, and wait for my approval. Ask Codex again
+   only if my comments change it a lot.
 2. **Content:** propose 2 to 4 paragraphs at a time in the chat: message, points, evidence, what to
    leave out. Adapt until I say "go". Write nothing into the report before that.
 3. **Codex reviews each finished section.** Check its points, then bring me the ones that matter.
-4. **At the end:** Codex reviews the full draft, you rewrite it once into one fluent text, Codex
-   checks all numbers and claims again, and I read and adapt it.
+4. **At the end:** Codex reviews the full draft, and a second Codex run reads it as an outsider (below).
+   You rewrite it once into one fluent text, Codex checks all numbers and claims again, and I read and adapt it.
 
-Give `STORYLINE.md` and the approved outline to every agent that writes or reviews.
+**Order of writing**, one chat per step (sections as in the outline):
+1. Section 2, the methods
+2. Section 3, the test setup
+3. Section 4, the results, with figures 2 and 3 redrawn for one column
+4. Sections 1 and 5 together, so that introduction and conclusion match
+5. Appendix
+6. Full draft: step 4 above
+
+Start each chat by reading the outline and the finished chapters. If something decided there affects later
+sections, add it to the outline.
+
+Give `STORYLINE.md` and the approved outline (`plans/report_outline.md`) to every agent that writes or
+reviews, except the outsider.
+
+**The outsider** gets only the PDF, copied into an empty folder outside the repo, in a new session. It
+plays a classmate who knows the course but not the project or code, and lists what is unclear, undefined
+or missing to follow and repeat the work. Answer its points in the report, not in the chat.
 
 # Git
 
