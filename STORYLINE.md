@@ -17,24 +17,27 @@ The SVM has to be trained on the people it should recognise. The metric is learn
 
 ## The argument
 
-Accuracies are for new people, with the best validation settings. **Measured** = on the 62 development people; the final test can still change it.
-**Our explanation** = fits the data, but was not tested directly. Figures are in `results/figures/`.
+Accuracies are for the **81 test people**, with settings fixed in tuning (`notebooks/04_test.ipynb`). **Tested** = the claim and its rule were fixed before the test (`claims.py`) and it holds. **Measured** = on the 62 development
+people only.
+**Our explanation** = fits the data, but was not tested directly. Figures are in `results/figures/test/`, those of the validation in `results/figures/`.
 Main report: `accuracy_by_photos`, `accuracy_by_weight`, `accuracy_by_components` and `paired_gains`, which gives the answer. The others go to the appendix.
 
 | | Step | Evidence | Status |
 |---|---|---|---|
 | 1 | **Why a metric at all?** With few photos of a new person, an SVM has little to learn from. A metric brings knowledge from other people. | the idea behind the project | our explanation |
-| 2 | **It can transfer.** With 40 training people and kNN, LMNN beats whitening by about 7 points for every number of photos. LDA does the same. | `accuracy_by_photos`, `paired_gains` | measured |
-| 3 | **But it overfits to few training people.** With 10 people, LMNN falls from 43.8% (30 PCs) to 30.8% (150 PCs) on new people, while it reaches 100% on the training people. Even with its best settings it is then no better than whitening from 2 photos on. LDA overfits as well. | `accuracy_by_components`, `paired_gains` | measured |
+| 2 | **It can transfer.** With 40 training people and kNN, LMNN beats whitening by 4.5 to 6.0 points for every number of photos. LDA does the same (6.3 to 7.7). | `accuracy_by_photos`, `paired_gains` | tested |
+| 3 | **But it overfits to few training people.** With 10 people, LMNN falls from 49.1% (30 PCs) to 37.1% (150 PCs) on new people, while it reaches 100% on the training people. Even with its best settings it is then no better than whitening from 2 photos on, and clearly worse with 5 and 10 (-2.4 and -5.1). LDA overfits even more (-9.2 with 10 photos). | `accuracy_by_components`, `paired_gains` | tested |
 | 4 | **Why?** The metric keeps what separates the training people and weakens directions that new people need. | | our explanation |
-| 5 | **The usual regularisers are not enough.** The results in row 3 already use the best number of PCs and trace weight. The trace norm adds at most 0.3 points. In theory, both favour fewer directions. | `resources/overfitting.md`, section 3 | measured |
+| 5 | **The usual regularisers are not enough.** The results in row 3 already use the best number of PCs and trace weight. In validation, the trace norm adds at most 0.3 points. In theory, both favour fewer directions. | `resources/overfitting.md`, section 3 | measured, not part of the test |
 | 6 | **So we pull towards whitening instead of towards zero:** M = (1 - a) M_whitened + a M_learned. Whitening uses no labels, so it cannot overfit to who is who, and it keeps the other directions. | `resources/overfitting.md`, section 4 | our idea, related to ITML |
-| 7 | **The blend beats both ends.** Blended LMNN is clearly ahead of LMNN and of whitening for every number of people and photos. With 10 people and 10 photos: 50.2%, against 43.8% (LMNN) and 45.5% (whitening). With 10 photos, the best a grows from 0.25 (10 people) to 0.5 (20 and 40). | `accuracy_by_weight`, `accuracy_by_photos` | measured |
-| 8 | **Answer: use a learned metric with kNN when there are few photos per new person and enough training people.** Blended LMNN with 40 people is ahead of the SVM on whitened PCs by 8.2 points (1 photo) and 5.1 (2), level at 5, and 3.4 behind at 10. With 10 people it is clearly ahead for 1 photo only. | `accuracy_by_photos`, `paired_gains` | measured |
+| 7 | **The blend beats both ends.** Blended LMNN is clearly ahead of LMNN and of whitening for every number of people and photos. With 10 people and 10 photos: 57.6%, against 49.1% (LMNN) and 54.2% (whitening). With 10 photos, tuning chose a = 0.25 (10 people) and 0.5 (20 and 40). | `accuracy_by_weight`, `accuracy_by_photos` | tested (the choice of a: measured) |
+| 8 | **Answer: use a learned metric with kNN when there are few photos per new person and enough training people.** Blended LMNN with 40 people is ahead of the SVM on whitened PCs by 7.5 points (1 photo) and 3.9 (2), with no clear difference at 5 (-1.2, interval -3.0 to 0.8), and 4.0 behind at 10. With 10 people it is clearly ahead for 1 photo only (3.2). | `accuracy_by_photos`, `paired_gains` | tested, but open at 5 photos |
 
 ## Do not claim
 
-- That the validation numbers are the final result. The blend was also designed after seeing validation results.
+- That test and validation numbers can be compared directly: other people are recognised, and accuracies are higher for almost all methods, also for whitening. Compare the gains.
+- That the two methods are proven level at 5 photos and 40 people. The test cannot decide it.
 - That kNN with a metric is better in general, or that it saves computing time: retraining the SVM is cheap.
-- That LMNN beats LDA in general: with kNN it does so only with 10 training people (2.0 to 3.6 points, from 2 photos on), and with 20 or 40 they are level. Blended LMNN and blended LDA are always level.
+- That LMNN beats LDA in general: with kNN it does so only with 10 training people (2.5 to 4.0 points, from 2 photos on). With 40, **LDA is ahead** by 1.7 to 2.3 points from 2 photos on, which validation did not show.
+  Blended LMNN and blended LDA are almost level: at most 1.5 points apart, and where the difference is clear (2 of 12 cases), blended LDA is ahead.
 - That lost directions are proven to be the cause of the overfitting (row 4).

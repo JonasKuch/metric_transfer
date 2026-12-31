@@ -50,23 +50,24 @@ Both parts have total variance 1. The weight $a$ is tuned; $a=0$ is whitening an
 
 **Outlook, not the main point:** both can be combined, by training an SVM on the features of a learned metric.
 
-## Validation results
+## Results
 
-`notebooks/03_results.ipynb` compares learned metrics with kNN against a plain SVM, for 10, 20 and 40 training people. Accuracy in % with 40:
+`notebooks/04_test.ipynb` compares learned metrics with kNN against a plain SVM on the 81 test people, for 10, 20 and 40 training people. Accuracy in % with 40:
 
 | Photos per new person | 1 | 2 | 5 | 10 |
 |---|---|---|---|---|
-| Mahalanobis + kNN | 23.3 | 28.8 | 37.9 | 46.3 |
-| LDA + kNN | 30.2 | 35.9 | 45.0 | 53.9 |
-| LMNN + kNN | 30.2 | 35.9 | 45.6 | 53.7 |
-| Blended LMNN + kNN | **31.5** | **37.7** | **47.9** | 56.4 |
-| SVM on pixels | 22.2 | 30.2 | 42.8 | 55.5 |
-| SVM on whitened PCs | 23.3 | 32.6 | 47.4 | **59.9** |
+| Mahalanobis + kNN | 28.7 | 35.2 | 46.3 | 54.6 |
+| LDA + kNN | 35.0 | 42.9 | 53.1 | 61.6 |
+| LMNN + kNN | 34.2 | 41.2 | 50.8 | 59.4 |
+| Blended LMNN + kNN | **36.2** | **43.8** | 55.3 | 63.6 |
+| SVM on pixels | 27.4 | 36.4 | 51.7 | 64.2 |
+| SVM on whitened PCs | 28.7 | 39.9 | **56.5** | **67.6** |
 
-- **With 1 or 2 photos, a learned metric with kNN is better than an SVM trained on the new people.** With 5 the best of both are level, with 10 the SVM wins.
+- **With 1 or 2 photos, a learned metric with kNN is better than an SVM trained on the new people:** blended LMNN is ahead by 7.5 and 3.9 points. With 5 there is no clear difference, with 10 the SVM wins.
 - **With only 10 training people** this holds for 1 photo only, and LMNN or LDA alone overfit to them.
 
-The notebook also shows the blend weight, the number of PCs and the outlook. It only needs the small files in `results/summary/`. These are not the final results either, the test comes last.
+The claims and the rules that judge them were fixed before the test (`src/metric_transfer/claims.py`). `notebooks/03_results.ipynb` shows the same figures for the validation results. Both notebooks only need the small files in
+`results/summary/` and `results/test_summary/`.
 
 ## Data and protocol
 
