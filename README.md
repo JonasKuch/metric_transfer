@@ -125,7 +125,7 @@ With 1 photo per person, every SVM gives the same answers as the closest photo, 
 - **Not the same thing:** *k in kNN* is how many enrolled photos vote; *target neighbours* are how many
   photos of the same person LMNN pulls each photo towards.
 - **Final:** choose the parameters by 5-fold cross-validation on the 62 development people, learn the metric on
-  10, 20 or 40 of them, then test once on the 81 test people. See `plans/overview.md`.
+  10, 20 or 40 of them, then test once on the 81 test people. Step by step: [`resources/protocol_explained.md`](resources/protocol_explained.md).
 
 ## Structure
 
@@ -134,13 +134,13 @@ With 1 photo per person, every SVM gives the same answers as the closest photo, 
 | `src/metric_transfer/` | reusable code: data, metrics, evaluation, plots |
 | `scripts/` | experiments, each writes to `results/` |
 | `notebooks/` | load results, make figures, interpret |
-| `results/summary/` | best settings, accuracies and loss curves from tuning |
+| `results/summary/` | best settings, accuracies and loss curves from tuning, and the check of the error bars (`error_bars.json`) |
 | `results/test_summary/` | results on the 81 test people, made once by `scripts/test.py` |
 | `results/figures/` | figures, made by the notebooks |
 | `results/test/`, `results/dry_run/` | every fit of the final test and of its dry run (not committed) |
 | `results/tuning/` | every trained model, about 680 MB (not committed, `scripts/tune.py` makes them again) |
 | `tests/` | checks, e.g. the LMNN gradient and no shared people between splits |
-| `resources/` | guidelines, papers, `protocol_explained.md`: the experiment step by step, `report_points.md`: arguments for the report |
+| `resources/` | `protocol_explained.md`: the experiment step by step, `overfitting.md`: why metrics overfit and what helps. The rest of `resources/` (guidelines, papers, notes) is not committed |
 | `data/` | local LFW copy (not committed) |
 
 ## Setup
@@ -150,6 +150,17 @@ uv sync
 uv run pytest
 uv run jupyter lab
 ```
+
+The notebooks work with the committed results. To make the results again:
+
+```bash
+uv run python scripts/tune.py              # tuning on the development people
+uv run python scripts/check_error_bars.py  # check of the error bars, development people only
+uv run python scripts/test.py              # dry run of the final test, development people only
+```
+
+Tuning and the test save every fit and continue where they stopped. The real test (`scripts/test.py --people test`) has been run
+once and should not be used for any further choice.
 
 ## References
 
