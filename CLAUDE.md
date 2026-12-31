@@ -11,14 +11,16 @@
 - If results change a number or claim in it, update it in the same change.
 
 ## Writing the report
-1. First an outline: one message per paragraph, with its storyline row and its figure or
-   number. Write no text before I approve it.
-2. Take every number from the saved results (`results/`), not from older notes. Final claims
-   use the test results.
-3. Keep measured results and our explanations apart, as in `STORYLINE.md`.
-4. Give `STORYLINE.md`, the approved outline and these rules to every agent that writes or reviews.
-5. Afterwards, a separate reviewer checks only two things: does each paragraph serve the
-   storyline, and is each claim backed by a result or a source?
+Priority 1: it reads as written by a human. Use `resources/papers/Notes 2.pdf` as the model for how I explain things.
+
+1. **Outline:** propose it in the chat, adapt it to my comments, have Codex review it, then wait for my approval.
+2. **Content:** propose 2 to 4 paragraphs at a time in the chat: message, points, evidence, what to
+   leave out. Adapt until I say "go". Write nothing into the report before that.
+3. **Codex reviews each finished section.** Check its points, then bring me the ones that matter.
+4. **At the end:** Codex reviews the full draft, you rewrite it once into one fluent text, Codex
+   checks all numbers and claims again, and I read and adapt it.
+
+Give `STORYLINE.md` and the approved outline to every agent that writes or reviews.
 
 # Git
 

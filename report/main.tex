@@ -1,0 +1,36 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/figures/test/}{../results/figures/}}
+
+% Working title and authors
+\title{Metric transfer: recognising new people from a few photos}
+\author{Jonas Kuch \and TODO \and TODO}
+\date{MATH-412 Statistical Machine Learning, EPFL, fall 2026}
+
+\begin{document}
+\maketitle
+
+% Main report: at most 4 pages
+\input{chapters/introduction}
+\input{chapters/methods}
+\input{chapters/experiments}
+\input{chapters/conclusion}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% Appendix: at most 4 pages
+\clearpage
+\appendix
+\input{chapters/appendix}
+
+\end{document}
