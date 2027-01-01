@@ -6,7 +6,9 @@ MATH-412 Statistical Machine Learning (EPFL, fall 2026), group project on distan
 
 We answer it for one example: when is a learned metric with kNN better than an SVM trained on the new people?
 
-The argument from question to answer, step by step: [`STORYLINE.md`](STORYLINE.md).
+The argument from question to answer, step by step: [`STORYLINE.md`](STORYLINE.md). The report: [`report/report.pdf`](report/report.pdf).
+
+The code also tests LDA, kNN and SVM on pixels, and the SVM on LDA and LMNN features. They are not in the report.
 
 ## Idea
 
@@ -31,7 +33,7 @@ only says how similar two photos are, so it can also be used on people it has ne
 
 All methods except the two on pixels start from the same kind of preprocessing: PCA and whitening, fitted on the photos of the first group without their labels.
 
-**LMNN** is the metric learning algorithm we study. **LDA** is the closest method from the course and can be read as a learned metric too, so we compare with it.
+**LMNN** is the metric learning algorithm we study. **LDA** can be read as a learned metric too. It is only in the notebooks, not in the report.
 
 LMNN learns $d_M^2(x,x') = (x-x')^\top M (x-x') = \|Lx-Lx'\|^2$ with $M = L^\top L$. "LMNN features"
 are the transformed photos $Lx$. Its loss has three parts, and the last two weights are tuned:
@@ -142,6 +144,7 @@ With 1 photo per person, every SVM gives the same answers as the closest photo, 
 | `results/figures/` | figures, made by the notebooks |
 | `results/test/`, `results/dry_run/` | every fit of the final test and of its dry run (not committed) |
 | `results/tuning/` | every trained model, about 680 MB (not committed, `scripts/tune.py` makes them again) |
+| `report/` | the report (LaTeX) and its PDF, with the figures of `results/figures/` |
 | `tests/` | checks, e.g. the LMNN gradient and no shared people between splits |
 | `resources/` | `protocol_explained.md`: the experiment step by step, `overfitting.md`: why metrics overfit and what helps. The rest of `resources/` (guidelines, papers, notes) is not committed |
 | `data/` | local LFW copy (not committed) |

@@ -14,7 +14,7 @@ We try all combinations in Table~\ref{tab:grid} and keep the best one.
 If several are equally good, we take the first one in the order of the grid, where the values further down change fastest.
 For blended LMNN we first tried only $\mu = 0.01$, $0.1$ and $0.6$.
 Tuning always chose the smallest value, so we added $0.001$ and $0.003$ and tuned again, still on the development people and before the test.
-Table~\ref{tab:settings} shows the chosen settings, and Table~\ref{tab:curves} those behind Figures~\ref{fig:weight} and~\ref{fig:components}.
+Table~\ref{tab:settings} shows the chosen settings, and Table~\ref{tab:curves} those behind Figures~\ref{fig:components} and~\ref{fig:weight}.
 
 \begin{table}[!t]
   \centering
@@ -169,7 +169,7 @@ In Figure~\ref{fig:components} many did not, see Table~\ref{tab:curves}.
     & training & 75.8 & 81.0 & 81.0 & 85.5 & 61.0 & 64.5 & 64.1 & 61.1 & 55.0 & 57.5 & 57.5 & 52.3 \\
     \bottomrule
   \end{tabular}
-  \caption{\textbf{Accuracy on new and on training people,} in \%, with the settings of Table~\ref{tab:settings}. New: the 81 test people of LFW, as in Figure~\ref{fig:photos}. Training: the 10, 20 or 40 people the distance was learned from, with 20 photos each. There the closest other photo decides, also in the rows of the SVM, which is never trained on these people. Averages over 20 draws of training people.}
+  \caption{\textbf{Accuracy on new and on training people,} in \%, with the settings of Table~\ref{tab:settings}. New: the 81 test people of LFW, as in Figure~\ref{fig:photos}. Training: the 10, 20 or 40 people the distance was learned from, with 20 photos each. There every photo gets the name on the closest other photo, also in the rows of the SVM: no SVM is trained on these people. Averages over 20 draws of training people.}
   \label{tab:accuracy}
 \end{table*}
 
@@ -196,20 +196,24 @@ In the test, 19 of its 20 fits converged.
 With ten enrolled photos it reaches 38.8\% on new people, against 49.1\% for the tuned LMNN with 30 PCs.
 The difference is $-10.2$ points ($-12.5$ to $-8.0$).
 
+\textbf{Fewer PCs.}
+With 10 training people, ten photos and 30 PCs, LMNN minus the baseline is $-0.2$ points ($-1.9$ to $1.5$).
+The baseline is 4.9 points (3.1 to 6.8) better with 70 PCs than with 30.
+In tuning, 70 PCs were better than 30 for every $k$.
+
 \textbf{The gain from the trace norm.}
-For each number of training people and enrolled photos, we compared the best combination in tuning with the best one that has $\lambda = 0$.
-With kNN, the trace norm gained between 0 and 0.3 points.
+In tuning, the best LMNN was 0 to 0.3 points ahead of the best one with $\lambda = 0$, in all 12 combinations of people and photos.
 
 \section{Derivations}
 \label{sec:derivations}
 
 \textbf{The gradient of LMNN.}
 With $v_{ij} = x_i - x_j$ we have $d_L^2(x_i,x_j) = v_{ij}^\top L^\top L\, v_{ij}$, and its gradient in $L$ is $2L\,v_{ij}v_{ij}^\top$.
-We write $C_{ij} = v_{ij}v_{ij}^\top$ and $A_{ij}$ for the photos $l$ of other people that are too close, so $1 + d_L^2(x_i,x_j) - d_L^2(x_i,x_l) > 0$.
+We write $S_{ij} = v_{ij}v_{ij}^\top$ and $A_{ij}$ for the photos $l$ of other people that are too close, so $1 + d_L^2(x_i,x_j) - d_L^2(x_i,x_l) > 0$.
 Only they contribute to the push term, and the gradient of \eqref{eq:lmnn} with the trace norm is
 \begin{equation*}
   \begin{split}
-    \frac{2}{|T|}\,L\!\sum_{(i,j)\in T}\!\Big[&(1-\mu)\,C_{ij} + \mu\!\sum_{l\in A_{ij}}\!(C_{ij} - C_{il})\Big] \\
+    \frac{2}{|T|}\,L\!\sum_{(i,j)\in T}\!\Big[&(1-\mu)\,S_{ij} + \mu\!\sum_{l\in A_{ij}}\!(S_{ij} - S_{il})\Big] \\
     &+ 2\lambda L.
   \end{split}
 \end{equation*}
@@ -306,13 +310,11 @@ With more photos votes can be tied, and scikit-learn then takes the first name i
 \section{All results in numbers}
 \label{sec:tables}
 
-Table~\ref{tab:accuracy} holds the numbers behind Figure~\ref{fig:photos}, now also for the training people, and Table~\ref{tab:gains} the differences with their error bars.
-On the training people LMNN is always better than the baseline.
-With 10 of them it reaches at least 76\% and the baseline at most 46\%, but on new people LMNN is clearly behind for five and ten photos.
+Table~\ref{tab:accuracy} holds the numbers behind Figure~\ref{fig:photos} and those for the training people, and Table~\ref{tab:gains} the differences.
+On the training people LMNN is always better than the baseline, but with 10 of them it is clearly behind on new people for five and ten photos.
 
-The last rows of Table~\ref{tab:accuracy} belong to the outlook in Section~\ref{sec:conclusion}: an SVM trained on the enrolled photos after mapping them with blended LMNN.
-We tuned the settings of both together on the full grid.
+The last rows of Table~\ref{tab:accuracy} belong to the outlook in Section~\ref{sec:conclusion}: an SVM trained on photos mapped with blended LMNN.
+We tuned both together on the full grid.
 With 40 training people and ten photos it is 5.2 points (4.3 to 6.0) ahead of the SVM without a learned distance.
 
-Unlike in Figure~\ref{fig:weight}, only the blend weight $a$ changes in Figure~\ref{fig:fixed}.
-A larger $a$ always helps on the training people, but on new people it first helps and then hurts.
+In Figure~\ref{fig:fixed} only the blend weight $a$ changes: a larger $a$ always helps on the training people, but on new people it first helps and then hurts.

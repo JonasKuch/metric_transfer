@@ -4,7 +4,8 @@
 
 To recognise a new photo, kNN compares it with all enrolled photos and takes the name that appears most often among the $k$ closest ones.
 If names are tied, the closest photo among them decides.
-With one or two enrolled photos per person we use $k = 1$, and with more we tune $k$ for each method, like the other settings below.
+With one or two enrolled photos per person we use $k = 1$ ($k = 2$ would give the same, because ties go to the closest photo).
+With more photos we tune $k$ for each method, like the other settings (hyperparameters) below.
 What counts as close is up to us.
 A simple way to change the distance is to map the photos with a matrix $L$ first, and then to take the Euclidean distance as usual:
 \begin{equation}
@@ -14,19 +15,18 @@ A simple way to change the distance is to map the photos with a matrix $L$ first
   \end{split}
   \label{eq:distance}
 \end{equation}
-The map can stretch directions in which people differ and shrink those that mostly show the light for example.
-With $L = I$ we are back at the Euclidean distance.
 This is called a Mahalanobis distance~\cite{kulis2013,bellet2014}.
-All distances in this report have this form, they only differ in $L$.
+The map can stretch directions in which people differ, and shrink those that mostly show the light.
+With $L = I$ we are back at the Euclidean distance.
+All distances in this report have this form and only differ in $L$.
 If $L$ removes a direction, two different photos can have distance zero, so strictly speaking $d_L$ is only a pseudometric.
 For kNN this is no problem, because it only needs to know which photos are closer.
 
 We could learn $L$ on the pixels directly.
 But a photo has 2,914 pixels and we learn from at most 800 photos, so $L$ would have far too much freedom.
-We therefore first reduce the photos with PCA, fitted on the training people, and keep the first $m$ principal components (PCs).
-These PCs have very different scales: the first ones vary much more than the last ones.
-In the Euclidean distance, the first few would therefore largely decide which photos are close.
-This matters for the baseline, but also for the training of LMNN, which uses the Euclidean distance e.g. to choose the close photos of the same person that it pulls together.
+We therefore first reduce the photos with principal component analysis (PCA), fitted on the training people, and keep the first $m$ principal components (PCs).
+The first PCs vary much more than the last ones, so in the Euclidean distance the first few would largely decide which photos are close.
+This matters for the baseline, but also for LMNN, which starts from the Euclidean distance.
 We therefore divide each PC by its standard deviation, which is called whitening.
 All $m$ PCs then start with the same weight, and it is left to the learning to change it.
 
@@ -54,21 +54,21 @@ where $[z]_+ = \max(z,0)$.
 The first term pulls, the second one pushes, and the weight $\mu \in [0,1]$ between them is tuned.
 
 The target neighbours of $x_i$ are the three other photos of the same person that are closest to it in the Euclidean distance.
-They are chosen once, before the training starts, then stay fixed and make up $T$.
+They are chosen once, before the training starts, and then stay fixed.
 The photos to push away are not chosen in advance: the second sum runs over all photos of other people.
 But as in the hinge loss of the SVM, a photo costs nothing if its squared distance to $x_i$ is larger than that of the target neighbour by at least 1.
-So only the photos that are too close under the current $L$ count, and these can change in every step.
+So only the photos that are too close count, and these change with $L$.
 
 We minimise \eqref{eq:lmnn} over $L$ with L-BFGS, a standard gradient-based method, and start at $L = I$, which is the baseline.%
 \footnote{The original solver takes subgradient steps on $M$, where the problem is convex, and projects back to the positive semidefinite matrices.
 $L^\top L$ is always positive semidefinite, so with $L$ a standard solver is enough.
-The problem is then not convex, but since $L$ is square, every local minimum is still a global one (appendix).
-L-BFGS is made for smooth functions and the hinge has kinks, so we check the convergence in the appendix.
+The problem is then not convex, but since $L$ is square, every local minimum is still a global one (Appendix~\ref{sec:derivations}).
+L-BFGS is made for smooth functions and the hinge has kinks, so we check the convergence in Appendix~\ref{sec:convergence}.
 We did not compare the two solvers.}
 
 LMNN learns from few people, so it can overfit to them.
-We can count: the distance only depends on the symmetric matrix $M$, which has $m(m+1)/2 = 2{,}485$ free numbers with $m = 70$ PCs, while 40 training people give us 800 photos.
-The usual remedies to counteract overfitting are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
+We can count: the distance only depends on the symmetric matrix $M$ with $m(m+1)/2 = 2{,}485$ free numbers for $m = 70$, while 40 training people give us 800 photos.
+The usual remedies against overfitting are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
 Our LMNN uses both remedies, with $m$ and $\lambda \ge 0$ tuned.
 The trace is the sum of the eigenvalues of $M$, which are never negative, so the penalty acts like a lasso on them.
 In theory, both remedies therefore favour a distance that uses fewer directions.
@@ -79,19 +79,17 @@ So for our \emph{blended LMNN} we drop the trace norm and pull the learned dista
   d^2 = (1-a)\,d^2_{\text{Euclidean}} + a\,d^2_{\text{learned}}, \quad 0 \le a \le 1.
   \label{eq:blend}
 \end{equation}
-Both distances ($d_{\text{Euclidean}}$ and $d_{\text{learned}}$) use the same $m$ PCs and are first brought to the same scale, by dividing each squared distance by the total variance of the training photos after mapping them with its $L$.
+Both distances use the same $m$ PCs, but they can have very different scales.
+So before we mix them, we map the training photos with the $L$ of each distance, and divide the squared distance by the total variance of the mapped photos (Appendix~\ref{sec:derivations}).
 Two random training photos then have the same squared distance on average in both, so $a$ really sets the shares.
 With $a = 0$ we get the baseline and with $a = 1$ the learned distance.
 In between, every PC that we kept still counts, and $a$ says how much we trust what we learned from the training people.
 It is tuned like the other settings.
 
 The direct classifier we compare with is an SVM, trained on the enrolled photos of the new people.
-We tune its kernel (linear or RBF), the penalty $C$ and the RBF parameter $\gamma$.
+We tune its kernel (linear or radial basis function, RBF), the penalty $C$ and the RBF parameter $\gamma$.
 An SVM only separates two classes, so we train one for every pair of new people, on the enrolled photos of these two.
-To choose between 12 people, for example, we need $12 \cdot 11 / 2 = 66$ SVMs.
 A new photo goes through all of them, each one votes for one of its two people, and the person with the most votes wins.
-If the photo shows Anna, the 11 SVMs that know her should all vote for her, while anyone else then loses at least the vote against Anna and gets at most 10.
 Its preprocessing is the same whitening, also scaled to total variance 1, so it uses the photos of the training people too, but never their names.
 With one enrolled photo per person, the boundary between two people lies halfway between their photos, for both kernels and any $C$ and $\gamma$.
-The closest photo therefore wins all its votes, and the SVM decides just like the baseline.
-In this case there is nothing to tune except $m$.
+The person on the closest photo therefore wins all their votes, and the SVM decides just like the baseline with the same $m$ (Appendix~\ref{sec:derivations}).

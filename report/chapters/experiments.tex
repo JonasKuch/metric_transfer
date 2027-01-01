@@ -10,36 +10,37 @@ Our photos come from Labeled Faces in the Wild (LFW)~\cite{huang2007}, a collect
 We use them in grey, with $62 \times 47$ pixels.
 Before PCA, we normalise each photo on its own to mean 0 and variance 1, to reduce the influence of brightness and contrast.
 
-First, we have to tune the hyperparameters, like $m$, $\lambda$ and $a$ for the distances or $C$ and $\gamma$ for the SVM.
-We cannot do this by looking at the accuracy on the training people, because a distance that overfits looks best exactly there.
+We work in two steps: we first tune the settings, and then test the tuned methods on other people.
+The settings are for example $m$, $\lambda$ and $a$ for the distances, or $C$ and $\gamma$ for the SVM.
+We cannot tune them by looking at the accuracy on the training people, because a distance that overfits looks best exactly there.
 So we use five-fold cross-validation on the 62 people in the dataset with at least 20 photos, our \emph{development people}.
 We split them once at random into five groups of 12 or 13.
 In each fold, one group is left out and plays the new people, so every person is new exactly once.
 From the other four groups we draw 10, 20 or 40 training people at random, once per fold, with 20 photos each.
 Only on their photos do we compute PCA and whitening and learn the distance, so that no information leaks from the left-out group.
 
-Then we test on the left-out group.
+Then we recognise the people of the left-out group.
 For each person we set aside 10 random photos and enrol 1, 2, 5 or all of them: kNN stores them, and the SVM is trained on them.
-All photos beyond these 10 have to be recognised, and for each person we get the share that is recognised correctly (accuracy).
+All photos beyond these 10 have to be recognised, and the accuracy for a person is the share that is recognised correctly.
 We repeat this for ten random choices of enrolment photos and average.
-We do this for every combination of hyperparameters on a grid (appendix).
-For each method, number of training people and number of enrolled photos, we keep the combination with the best accuracy, averaged over all 62 people.
-So all 62 help to choose the hyperparameters, even for ``10 training people''.
+We do this for every combination of settings on a grid (Table~\ref{tab:grid} in Appendix~\ref{sec:appendix}).
+For each method, number of training people and number of enrolled photos, we keep the settings with the best average accuracy over all 62 people.
+So all 62 help to choose the settings, even for ``10 training people''.
 Someone who really has only 10 people could not tune like this.
 
-After tuning, we evaluate the methods on people who were never used before: the 81 people with 11 to 19 photos, our \emph{test people}.
-The hyperparameters are now fixed, but the result still depends on who we learn from.
-So we draw the 10, 20 or 40 training people 20 times from all 62 development people and learn the distance again each time, which gives 20 different distances.
+In the second step, we test the methods on people who were never used before: the 81 people with 11 to 19 photos, our \emph{test people}.
+The result also depends on who we learn from, so we draw the 10, 20 or 40 training people 20 times from all 62 development people and learn the distance again each time, which gives 20 different distances.
 Each of them is tested in 20 rounds.
-In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold, and a photo is only compared with its group. 
-As in tuning, we set aside 10 random photos per person, enrol 1, 2, 5 or all of them, and recognise the others, which are between one and nine. This gives us an accuracy for each person given the current split and enrolment photos in each round.
+In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold, and a photo is only compared with its group.
+As in tuning, we set aside 10 random photos per person, enrol 1, 2, 5 or all of them, and recognise the others, which are between one and nine.
 For each person we average the accuracy over the 20 rounds.
 All methods get the same people, groups and photos, and we ran this test once.
 
 This gives a table for each method, with one row for each of the 20 draws of training people and one column for each of the 81 test people.
 The accuracy we report is the average of this table, so every person counts the same.
-To see how uncertain it is, we bootstrap the table: we pick 20 rows and 81 columns with replacement, and get a new average from the selected entries. We repeat this 10,000 times, and the middle 95\% of these averages is our error bar.
+To see how uncertain it is, we bootstrap the table: we pick 20 rows and 81 columns with replacement and take the new average.
+We repeat this 10,000 times, and the middle 95\% of these averages are our error bar.
 We take whole rows and columns because the entries are not independent: a good distance helps everybody, and an easy person is easy in every draw.
 To compare two methods, we subtract their tables first, and call the difference clear if its error bar does not contain zero.
-The error bars are approximate (appendix).
+The error bars are approximate (Appendix~\ref{sec:errorbars}).
 They cover the choice of test people and of training people within our 62 development people, but not what 62 other development people would give.
