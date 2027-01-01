@@ -20,6 +20,19 @@
 \author{Jonas Kuch \and Seonho Park \and Jean-Baptiste Rombaldi}
 \date{MATH-412 Statistical Machine Learning, EPFL, fall 2026}
 
+% Title without the large gaps of the article class
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE \@title \par}
+    \vspace{0.6em}
+    {\large \begin{tabular}[t]{c}\@author\end{tabular}\par}
+    \vspace{0.3em}
+    {\@date \par}
+  \end{center}
+  \vspace{0.8em}}
+\makeatother
+
 \begin{document}
 \maketitle
 
