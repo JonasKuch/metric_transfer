@@ -169,6 +169,18 @@ uv run python scripts/test.py              # dry run of the final test, developm
 Tuning and the test save every fit and continue where they stopped. The real test (`scripts/test.py --people test`) has been run
 once and should not be used for any further choice.
 
+## Build the report
+
+Needs a LaTeX distribution with `latexmk`, for example TeX Live or MacTeX:
+
+```bash
+cd report
+latexmk -pdf -outdir=build main
+```
+
+This writes `report/build/main.pdf` (not committed). `report/report.pdf` is a copy of the final version. The figures are loaded
+from `results/figures/`.
+
 ## References
 
 - Weinberger & Saul (2009), *Distance metric learning for large margin nearest neighbor classification*, JMLR 10.
