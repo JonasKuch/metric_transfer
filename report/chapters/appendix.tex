@@ -2,9 +2,12 @@
 \section{How to repeat the experiments}
 \label{sec:appendix}
 
+\textbf{Code,}
+with seeds and result summaries: \url{https://github.com/JonasKuch/metric_transfer}.
+
 \textbf{Photos.}
 We use the aligned (``funneled'') version of LFW, cropped and resized as in the function \texttt{fetch\_lfw\_people} of scikit-learn 1.7 with its default settings.
-The 62 development people have 3,023 photos, between 20 and 530 each, and the 81 test people have 1,151.
+The 62 development people have 3,023 photos (20 to 530 each), and the 81 test people 1,151.
 
 \textbf{Tuning.}
 In each fold we draw the training people and 20 photos of each once, and all methods and settings get the same ones.
@@ -110,7 +113,7 @@ Every draw has its own 20 rounds, the same for all methods.
 \label{sec:errorbars}
 
 Our bootstrap picks the test people one by one, as if they were independent.
-But the people in a group are each other's candidates, so they influence each other's results.
+But the people in a group are each other's candidates, so their results are linked.
 
 We checked on the development people how much this matters.
 We learned the distance from 10 or 40 of them, with the settings of Table~\ref{tab:settings}, and drew two separate halves from the others, with $n = 24$ (two groups of 12) or $n = 11$ people (one group) each.
