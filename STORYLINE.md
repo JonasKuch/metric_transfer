@@ -11,7 +11,7 @@ The SVM has to be trained on the people it should recognise. The metric is learn
 
 **Who plays which part:**
 - **LMNN is the main method:** the project is about metric learning, and LMNN is its textbook algorithm. **Blended LMNN** is our improvement of it.
-- **LDA is the comparison from the course:** the closest method we know from class. It can be read as a learned metric too. Blended LDA only shows that the blend does
+- **LDA is the comparison from the course,** only in the conclusion and the appendix: the closest method we know from class. It can be read as a learned metric too. Blended LDA only shows that the blend does
   not depend on LMNN (`accuracy_by_weight` and the full table).
 - The **SVM** is the direct classification method we compare with. We do not claim an answer for all classifiers.
 - **kNN with the Euclidean distance** is the baseline: it shows whether learning the distance gained anything. It never beats the SVM on whitened PCs, so any lead over the SVM has to come from learning.
@@ -24,7 +24,7 @@ The SVM has to be trained on the people it should recognise. The metric is learn
 Accuracies are for the **81 test people**, with settings fixed in tuning (`notebooks/04_test.ipynb`). **Tested** = the claim and its rule were fixed before the test (`claims.py`) and it holds. **Measured** = on the 62 development
 people only.
 **Our explanation** = fits the data, but was not tested directly. Figures are in `results/figures/test/`, those of the validation in `results/figures/`.
-Main report (`*_report.pdf`): `accuracy_by_photos`, `gain_over_svm`, which gives the answer, `accuracy_by_components` and `accuracy_by_weight`. The others and the full versions, also `paired_gains`, go to the appendix.
+Main report (`*_report.pdf`): `accuracy_by_photos`, `gain_over_svm`, which gives the answer, `accuracy_by_components` and `accuracy_by_weight`, all without LDA. The others and the full versions, also `paired_gains`, go to the appendix.
 
 | | Step | Evidence | Status |
 |---|---|---|---|

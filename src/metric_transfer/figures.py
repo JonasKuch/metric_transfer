@@ -107,6 +107,7 @@ def photo_curve(entries: list[Entry], method: str, classifier: str) -> Curve:
 
 def accuracy_by_photos(
     best: Entries,
+    learned: tuple[str, ...] = LEARNED,
     svms: tuple[str, ...] = ("pixels", "whitened"),
     row_height: float = 3,
     legend_columns: int = 3,
@@ -116,7 +117,7 @@ def accuracy_by_photos(
         Panel(
             title(n),
             "accuracy (%)",
-            [photo_curve(entries, m, "knn") for m in ("whitened", *LEARNED)]
+            [photo_curve(entries, m, "knn") for m in ("whitened", *learned)]
             + [photo_curve(entries, m, "svm") for m in svms],
         )
         for n, entries in best.items()
@@ -140,20 +141,21 @@ def svm_on_metrics(best: Entries) -> Figure:
 def accuracy_by_weight(
     best: Entries,
     by_blend: Entries,
+    learned: tuple[str, ...] = ("lmnn", "lda"),
     photos: tuple[int, ...] = (10, 1),
     row_height: float = 2.1,
     width: float = WIDTH,
 ) -> Figure:
-    def curve(n_people: int, learned: str, n_enrolled: int) -> Curve:
+    def curve(n_people: int, method: str, n_enrolled: int) -> Curve:
         whitened = find_one(best[n_people], "whitened", "knn", n_enrolled)
-        plain = find_one(best[n_people], learned, "knn", n_enrolled)
-        blends = find(by_blend[n_people], f"blended {learned}", "knn", n_enrolled)
+        plain = find_one(best[n_people], method, "knn", n_enrolled)
+        blends = find(by_blend[n_people], f"blended {method}", "knn", n_enrolled)
         points = [
             new_people(0, whitened),
             *(new_people(blend.features.blend, blend) for blend in blends),
             new_people(1, plain),
         ]
-        return Curve(LABELS[learned], points, STYLES[learned])
+        return Curve(LABELS[method], points, STYLES[method])
 
     rows = [
         [
@@ -162,7 +164,7 @@ def accuracy_by_weight(
                 "accuracy (%)"
                 if len(photos) == 1
                 else f"{n_enrolled} enrolled: accuracy (%)",
-                [curve(n, learned, n_enrolled) for learned in ("lmnn", "lda")],
+                [curve(n, method, n_enrolled) for method in learned],
             )
             for n in best
         ]

@@ -24,7 +24,6 @@ Guillaumin et al.~\cite{guillaumin2009} already recognised people from a single 
 They did not compare it with a classifier trained on these people, and this is what we add.
 
 Our main method is large margin nearest neighbour (LMNN)~\cite{weinberger2009}.
-The closest method from the course is linear discriminant analysis (LDA), which we also use to learn a distance.
 As a baseline we use kNN with the Euclidean distance on the preprocessed photos. It shows how much we gain by learning the distance.
 With few training people LMNN overfits, so we pull it back towards the Euclidean distance and call this \emph{blended LMNN}.
 We test with 10, 20 and 40 training people and with 1, 2, 5 and 10 enrolled photos per new person.

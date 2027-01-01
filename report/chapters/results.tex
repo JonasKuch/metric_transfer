@@ -19,7 +19,7 @@
 \begin{figure}[t]
   \centering
   \includegraphics{accuracy_by_weight_report}
-  \caption{\textbf{The blend beats both ends.} kNN on the 81 test people of LFW with 10 enrolled photos, for LMNN and LDA blended with the Euclidean distance (baseline). The ends are the methods of Figure~\ref{fig:photos}. For every weight $a$, the other settings were tuned on the development people, so this is not the effect of $a$ alone. Error bars: approximate 95\% intervals.}
+  \caption{\textbf{The blend beats both ends.} kNN on the 81 test people of LFW with 10 enrolled photos, for LMNN blended with the Euclidean distance (baseline). $a = 0$ is the baseline, $a = 1$ is LMNN alone, tuned with its trace norm as in Figure~\ref{fig:photos}. For every weight $a$, the other settings were tuned on the development people, so this is not the effect of $a$ alone. Error bars: approximate 95\% intervals.}
   \label{fig:weight}
 \end{figure}
 
@@ -34,8 +34,8 @@ The lead shrinks with every photo, as we expected in Section~\ref{sec:introducti
 But why does it grow with the number of training people?
 
 The baseline never beats the SVM, so the lead has to come from learning the distance.
-With 40 training people this pays off: LMNN alone is 4.5 to 6.0 points ahead of the baseline, and LDA 6.3 to 7.7.
-With 10 it can do harm: for ten photos LMNN is 5.1 points behind the baseline and LDA 9.2, even after tuning.
+With 40 training people this pays off: LMNN alone is 4.5 to 6.0 points ahead of the baseline.
+With 10 it can do harm: for ten photos LMNN is 5.1 points behind the baseline, even after tuning.
 
 Figure~\ref{fig:components} shows that LMNN overfits.
 More PCs give it more free numbers.
@@ -51,4 +51,3 @@ With 10 training people and ten photos, blended LMNN reaches 57.6\%, the baselin
 It is clearly ahead of both in all 12 combinations of training people and enrolled photos (appendix).
 The weight $a$ works like a regularisation parameter: a small $a$ adds bias towards the baseline, but should make the distance depend less on who the training people are.
 For ten photos, tuning chose $a = 0.25$ with 10 training people and $0.5$ with 20 and 40, so with few people it relied less on the learned distance.
-Blending helps LDA in the same way, so the idea does not depend on LMNN.

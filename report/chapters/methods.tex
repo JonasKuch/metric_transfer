@@ -4,6 +4,7 @@
 
 To recognise a new photo, kNN compares it with all enrolled photos and takes the name that appears most often among the $k$ closest ones.
 If names are tied, the closest photo among them decides.
+With one or two enrolled photos per person we use $k = 1$, and with more we tune $k$ for each method, like the other settings below.
 What counts as close is up to us.
 A simple way to change the distance is to map the photos with a matrix $L$ first, and then to take the Euclidean distance as usual:
 \begin{equation}
@@ -53,7 +54,7 @@ where $[z]_+ = \max(z,0)$.
 The first term pulls, the second one pushes, and the weight $\mu \in [0,1]$ between them is tuned.
 
 The target neighbours of $x_i$ are the three other photos of the same person that are closest to it in the Euclidean distance.
-They are chosen once, before the training starts, then stay fixed and make up T.
+They are chosen once, before the training starts, then stay fixed and make up $T$.
 The photos to push away are not chosen in advance: the second sum runs over all photos of other people.
 But as in the hinge loss of the SVM, a photo costs nothing if its squared distance to $x_i$ is larger than that of the target neighbour by at least 1.
 So only the photos that are too close under the current $L$ count, and these can change in every step.
@@ -65,13 +66,8 @@ The problem is then not convex, but since $L$ is square, every local minimum is 
 L-BFGS is made for smooth functions and the hinge has kinks, so we check the convergence in the appendix.
 We did not compare the two solvers.}
 
-LDA also uses the labels $y_i$ for training.
-It looks for directions in which different people are far apart compared with how much the photos of one person vary, and this has a closed-form solution.
-We know LDA as a classifier, but here we only take its projection as $L$, scaled so that the variance within a person, averaged over the training people, is the same in every direction, and apply kNN as before.
-With 10 training people it gives at most 9 directions, in general one less than there are people, and we tune how many we keep.
-
-Both methods learn from few people, so they can overfit to them.
-For LMNN we can count: the distance only depends on the symmetric matrix $M$, which has $m(m+1)/2 = 2{,}485$ free numbers with $m = 70$ PCs, while 40 training people give us 800 photos.
+LMNN learns from few people, so it can overfit to them.
+We can count: the distance only depends on the symmetric matrix $M$, which has $m(m+1)/2 = 2{,}485$ free numbers with $m = 70$ PCs, while 40 training people give us 800 photos.
 The usual remedies are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
 Our LMNN uses both remedies, with $m$ and $\lambda \ge 0$ tuned.
 The trace is the sum of the eigenvalues of $M$, which are never negative, so the penalty acts like a lasso on them.
@@ -93,8 +89,6 @@ In between, every PC that we kept still counts, and $a$ says how much we trust w
 It is tuned like the other settings.
 Information-theoretic metric learning (ITML) follows the same principle: it penalises how far $M$ moves away from a starting matrix, often the identity~\cite{bellet2014}.
 Ours is simpler, because we learn first and mix afterwards.
-The same works with any learned distance.
-We also blend LDA, to see whether the idea depends on LMNN.
 
 The direct classifier we compare with is an SVM, trained on the enrolled photos of the new people.
 We tune its kernel (linear or RBF), the penalty $C$ and the RBF parameter $\gamma$.
