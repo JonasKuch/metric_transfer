@@ -110,6 +110,15 @@ def test_lmnn_lowers_the_loss_and_converges(training):
     assert fit.losses[-1] == pytest.approx(final_loss)
 
 
+def test_lmnn_reaches_the_same_loss_from_another_start(training):
+    X, y = to_arrays(training)
+    start = np.random.default_rng(3).normal(size=(X.shape[1], X.shape[1]))
+    fit = learn_lmnn(X, y, push=0.1, start=start)
+    loss_at_start, _ = lmnn_loss(start, X, y, target_neighbours(X, y), 0.1)
+    assert fit.losses[0] == pytest.approx(loss_at_start)
+    assert fit.losses[-1] == pytest.approx(learn_lmnn(X, y, 0.1).losses[-1], rel=1e-3)
+
+
 def test_lmnn_reports_a_collapse(training):
     with pytest.raises(LmnnCollapsed):
         learn_lmnn(*to_arrays(training), push=1e-5)

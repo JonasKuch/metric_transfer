@@ -159,6 +159,7 @@ The notebooks work with the committed results. To make the results again:
 ```bash
 uv run python scripts/tune.py              # tuning on the development people
 uv run python scripts/check_error_bars.py  # check of the error bars, development people only
+uv run python scripts/check_convergence.py # LMNN from other starts, development people only
 uv run python scripts/test.py              # dry run of the final test, development people only
 ```
 

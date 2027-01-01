@@ -1,3 +1,318 @@
 % !TEX root = ../main.tex
-\section{Additional results}
+\section{How to repeat the experiments}
 \label{sec:appendix}
+
+\textbf{Photos.}
+We use the aligned (``funneled'') version of LFW, cropped and resized as in the function \texttt{fetch\_lfw\_people} of scikit-learn 1.7 with its default settings.
+The 62 development people have 3,023 photos, between 20 and 530 each, and the 81 test people have 1,151.
+
+\textbf{Tuning.}
+In each fold we draw the training people and 20 photos of each once, and all methods and settings get the same ones.
+The 10 training people are always part of the 20, and the 20 part of the 40.
+Each person of the left-out group has between 10 and 520 photos to recognise.
+We try all combinations in Table~\ref{tab:grid} and keep the best one.
+If several are equally good, we take the first one in the order of the grid, where the values further down change fastest.
+For blended LMNN we first tried only $\mu = 0.01$, $0.1$ and $0.6$.
+Tuning always chose the smallest value, so we added $0.001$ and $0.003$ and tuned again, still on the development people and before the test.
+Table~\ref{tab:settings} shows the chosen settings, and Table~\ref{tab:curves} those behind Figures~\ref{fig:weight} and~\ref{fig:components}.
+
+\begin{table}[!t]
+  \centering
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    all methods & $m$: 10, 20, 30, 40, 50, 70, 100, 150 \\
+    \addlinespace
+    LMNN & $\mu$: 0.001, 0.003, 0.01, 0.03, \\
+    & \phantom{$\mu$: }0.1, 0.3, 0.6 \\
+    & $\lambda$: 0, 0.1, 0.3, 1, 3 \\
+    \addlinespace
+    blended LMNN & $\mu$: 0.001, 0.003, 0.01, 0.1, 0.6 \\
+    & $a$: 0.1, 0.25, 0.5, 0.75 \\
+    \addlinespace
+    kNN, 5 photos & $k$: 1, 3, 5 \\
+    kNN, 10 photos & $k$: 1, 3, 5, 7, 9 \\
+    \addlinespace
+    SVM & linear or RBF, $\gamma$: 0.3, 0.5, 1, 2, 4 \\
+    & $C$: 0.3, 1, 3, 10, 30 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{The grid.} For each method we try every combination of its values in tuning. Symbols as in Section~\ref{sec:methods}. The RBF kernel is $\exp(-\gamma\|x-x'\|^2)$, and the photos are scaled to total variance 1.}
+  \label{tab:grid}
+\end{table}
+
+\begin{table*}[!t]
+  \centering
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lrllll@{}}
+    \toprule
+    & People & 1 photo & 2 photos & 5 photos & 10 photos \\
+    \midrule
+    baseline & 10 & 70 & 70 & 100,\,1 & 70,\,3 \\
+    $m, k$ & 20 & 50 & 50 & 50,\,3 & 70,\,3 \\
+     & 40 & 40 & 70 & 70,\,1 & 50,\,5 \\
+    \addlinespace
+    LMNN & 10 & 30,\,0.3,\,1 & 30,\,0.6,\,1 & 30,\,0.6,\,0,\,5 & 30,\,0.6,\,1,\,9 \\
+    $m, \mu, \lambda, k$ & 20 & 50,\,0.03,\,0.3 & 50,\,0.1,\,0.1 & 50,\,0.1,\,3,\,5 & 50,\,0.3,\,0,\,7 \\
+     & 40 & 50,\,0.01,\,0 & 50,\,0.01,\,0 & 50,\,0.01,\,0,\,5 & 70,\,0.1,\,3,\,7 \\
+    \addlinespace
+    blended LMNN & 10 & 50,\,0.003,\,0.5 & 70,\,0.003,\,0.25 & 70,\,0.003,\,0.25,\,3 & 70,\,0.003,\,0.25,\,5 \\
+    $m, \mu, a, k$ & 20 & 40,\,0.003,\,0.5 & 50,\,0.003,\,0.5 & 50,\,0.003,\,0.5,\,3 & 50,\,0.01,\,0.5,\,9 \\
+     & 40 & 50,\,0.003,\,0.75 & 70,\,0.003,\,0.75 & 70,\,0.003,\,0.5,\,3 & 70,\,0.003,\,0.5,\,5 \\
+    \addlinespace
+    SVM & 10 & 70 & 100,\,3,\,1 & 100,\,10,\,1 & 100,\,10,\,1 \\
+    $m, C, \gamma$ & 20 & 50 & 50,\,3,\,1 & 100,\,3,\,1 & 100,\,3,\,1 \\
+     & 40 & 40 & 70,\,3,\,1 & 70,\,3,\,1 & 100,\,3,\,1 \\
+    \addlinespace
+    SVM on blended & 10 & 50,\,0.003,\,0.5 & 100,\,0.003,\,0.25,\,3,\,0.5 & 100,\,0.003,\,0.25,\,3,\,1 & 100,\,0.01,\,0.25,\,3,\,1 \\
+    LMNN: $m, \mu, a,$ & 20 & 40,\,0.003,\,0.5 & 50,\,0.003,\,0.5,\,30,\,0.3 & 100,\,0.003,\,0.25,\,3,\,1 & 70,\,0.003,\,0.25,\,10,\,1 \\
+    $C, \gamma$ & 40 & 50,\,0.003,\,0.75 & 70,\,0.003,\,0.5,\,10,\,1 & 70,\,0.003,\,0.5,\,3,\,1 & 100,\,0.003,\,0.25,\,3,\,1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Chosen settings.} For every method, number of training people and number of enrolled photos, the combination with the best accuracy in tuning. The values are in the order below each method: $m$ PCs, weights $\mu$ (push), $\lambda$ (trace norm) and $a$ (blend), $k$ for kNN, $C$ and $\gamma$ for the SVM. From two photos on, tuning always chose the RBF kernel. With one and two photos $k = 1$, and with one photo the kernel, $C$ and $\gamma$ do not matter, so we leave them out.}
+  \label{tab:settings}
+\end{table*}
+\begin{table}[!t]
+  \centering
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}rlrlr@{}}
+    \toprule
+    & \multicolumn{2}{l}{10 training people} & \multicolumn{2}{l}{40 training people} \\
+    \midrule
+    $m$ & $\mu, \lambda, k$ & conv. & $\mu, \lambda, k$ & conv. \\
+    \midrule
+    10 & 0.6, 3, 9 & 20 & 0.003, 0, 5 & 20 \\
+    20 & 0.6, 0, 5 & 20 & 0.01, 0, 9 & 20 \\
+    30 & 0.6, 1, 9 & 20 & 0.03, 0, 9 & 20 \\
+    40 & 0.6, 3, 9 & 20 & 0.03, 1, 5 & 20 \\
+    50 & 0.6, 1, 9 & 12 & 0.1, 3, 7 & 20 \\
+    70 & 0.6, 3, 9 & 7 & 0.1, 3, 7 & 20 \\
+    100 & 0.6, 3, 9 & 0 & 0.3, 1, 7 & 20 \\
+    150 & 0.6, 3, 7 & 0 & 0.1, 0.1, 7 & 20 \\
+    \midrule
+    $a$ & $m, \mu, k$ & conv. & $m, \mu, k$ & conv. \\
+    \midrule
+    0.1 & 70, 0.003, 5 & 20 & 70, 0.001, 5 & 20 \\
+    0.25 & 70, 0.003, 5 & 20 & 70, 0.003, 5 & 20 \\
+    0.5 & 70, 0.1, 7 & 20 & 70, 0.003, 5 & 20 \\
+    0.75 & 40, 0.1, 5 & 20 & 70, 0.01, 7 & 20 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Settings behind Figure~\ref{fig:components}} (top, LMNN with $m$ PCs) \textbf{and Figure~\ref{fig:weight}} (bottom, blended LMNN with weight $a$), for kNN and 10 enrolled photos. Chosen in tuning, symbols as in Table~\ref{tab:settings}. \emph{conv.}: how many of the 20 fits in the test converged. The baseline in Figure~\ref{fig:components} uses, in the same order of $m$, $k = 7, 7, 7, 5, 5, 3, 3, 3$ with 10 and $k = 7, 7, 7, 7, 5, 3, 1, 1$ with 40 training people.}
+  \label{tab:curves}
+\end{table}
+
+\textbf{Test.}
+In each of the 20 draws we also draw the 20 photos of each training person again, and the smaller sets are again part of the larger ones.
+Every draw has its own 20 rounds, the same for all methods.
+
+\section{Why the error bars are approximate}
+\label{sec:errorbars}
+
+Our bootstrap picks the test people one by one, as if they were independent.
+But the people in a group are each other's candidates, so they influence each other's results.
+
+We checked on the development people how much this matters.
+We learned the distance from 10 or 40 of them, with the settings of Table~\ref{tab:settings}, and drew two separate halves from the others, with $n = 24$ (two groups of 12) or $n = 11$ people (one group) each.
+To have as few photos as in the test, we gave each person the number of photos of a random test person.
+Then we did the recognition in each half on its own, with 8 rounds.
+This gives two estimates of the squared error of an average over $n$ people.
+The first is $\Delta^2/2$, where $\Delta$ is the difference between the averages of the two halves, and it includes the influence of the groups.
+We divide by 2 because the difference of two independent averages has twice the variance of one.
+The second is $s^2/n$, where $s^2$ is the variance between the people within a half, averaged over both halves, and it treats them as independent, like our bootstrap.
+We averaged both over 12 draws of training people with 40 splits each and took the square root.
+The first error was 0.87 to 1.04 times the second, for the accuracy of blended LMNN and for its lead over the baseline and the SVM, with 2 and 10 enrolled photos.
+So here the groups do not make our error bars much too short.
+This only checks the choice of test people.
+
+\section{Does LMNN converge?}
+\label{sec:convergence}
+
+L-BFGS stops when the loss hardly falls any more or when the gradient is almost zero.
+The first means that one step lowers the loss by at most $2.2 \cdot 10^{-9}$ times its value (or times 1 if the loss is below 1), the second that no entry of the gradient is larger than $10^{-5}$ in absolute value.
+These are the default values of SciPy, and we then say that the fit converged.
+If this does not happen within 2,000 iterations or 4,000 evaluations of the loss, we use the fit as it is, in tuning and in the test.
+
+Figure~\ref{fig:convergence} shows how the loss falls in tuning.
+In the test, all 340 LMNN fits behind Figures~\ref{fig:photos} and~\ref{fig:gains} converged (17 combinations of settings, 20 draws each), and also all behind Figure~\ref{fig:weight}.
+In Figure~\ref{fig:components} many did not, see Table~\ref{tab:curves}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics{lmnn_convergence}
+  \caption{\textbf{The loss of LMNN falls quickly and then stays flat.} Loss \eqref{eq:lmnn} on the training photos, with the trace norm for LMNN, divided by its value at the start $L = I$. Both axes are logarithmic, the horizontal one only from 2 iterations on. One line for each of the five folds of tuning on the 62 development people of LFW, with 20 photos per training person and the settings for kNN with 10 enrolled photos (Table~\ref{tab:settings}). For blended LMNN we show the learned part, before it is mixed with the Euclidean distance. All 30 fits converged.}
+  \label{fig:convergence}
+\end{figure*}
+
+\begin{table*}[!t]
+  \centering
+  \setlength{\tabcolsep}{4.6pt}
+  \begin{tabular}{@{}ll*{3}{rrrr}@{}}
+    \toprule
+    & & \multicolumn{4}{c}{10 training people} & \multicolumn{4}{c}{20 training people} & \multicolumn{4}{c}{40 training people} \\
+    \cmidrule(lr){3-6} \cmidrule(lr){7-10} \cmidrule(l){11-14}
+    Enrolled photos & & 1 & 2 & 5 & 10 & 1 & 2 & 5 & 10 & 1 & 2 & 5 & 10 \\
+    \midrule
+    baseline & new & 28.0 & 34.8 & 44.8 & 54.2 & 28.5 & 35.2 & 45.4 & 54.9 & 28.7 & 35.2 & 46.3 & 54.6 \\
+    & training & 45.2 & 45.2 & 35.8 & 45.2 & 43.7 & 43.7 & 43.7 & 42.9 & 35.5 & 35.7 & 35.7 & 36.0 \\
+    \addlinespace
+    LMNN & new & 28.3 & 34.1 & 42.4 & 49.1 & 31.4 & 38.5 & 47.0 & 55.9 & 34.2 & 41.2 & 50.8 & 59.4 \\
+    & training & 76.3 & 76.3 & 77.2 & 76.3 & 71.8 & 71.8 & 71.3 & 70.7 & 54.9 & 54.9 & 54.9 & 60.4 \\
+    \addlinespace
+    blended LMNN & new & 31.1 & 38.4 & 49.2 & 57.6 & 33.9 & 42.0 & 52.1 & 58.9 & 36.2 & 43.8 & 55.3 & 63.6 \\
+    & training & 75.8 & 73.1 & 73.1 & 73.1 & 61.0 & 64.5 & 64.5 & 66.4 & 55.0 & 60.7 & 57.5 & 57.5 \\
+    \addlinespace
+    SVM & new & 28.0 & 38.7 & 55.1 & 66.3 & 28.5 & 39.1 & 55.9 & 67.2 & 28.7 & 39.9 & 56.5 & 67.6 \\
+    & training & 45.2 & 35.8 & 35.8 & 35.8 & 43.7 & 43.7 & 38.2 & 38.2 & 35.5 & 35.7 & 35.7 & 35.0 \\
+    \addlinespace
+    SVM on blended LMNN & new & 31.1 & 42.1 & 58.1 & 68.7 & 33.9 & 45.2 & 61.1 & 71.0 & 36.2 & 48.8 & 63.7 & 72.7 \\
+    & training & 75.8 & 81.0 & 81.0 & 85.5 & 61.0 & 64.5 & 64.1 & 61.1 & 55.0 & 57.5 & 57.5 & 52.3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Accuracy on new and on training people,} in \%, with the settings of Table~\ref{tab:settings}. New: the 81 test people of LFW, as in Figure~\ref{fig:photos}. Training: the 10, 20 or 40 people the distance was learned from, with 20 photos each. There the closest other photo decides, also in the rows of the SVM, which is never trained on these people. Averages over 20 draws of training people.}
+  \label{tab:accuracy}
+\end{table*}
+
+\textbf{Other starting points.}
+The hinge has kinks, and there L-BFGS could get stuck without having found a minimum.
+But we show in Appendix~\ref{sec:derivations} that all local minima have the same loss.
+So if our fits really end in a minimum, we must get the same loss from any starting point.
+We tried this for the 30 fits in Figure~\ref{fig:convergence}, each from $L = I$ and from two random matrices with independent normal entries of variance $1/m$.
+All converged, and for each fit the three losses differ by no more than about 0.001\%.
+This is no proof, but fits that got stuck would hardly reach the same loss three times.
+
+\textbf{Collapsed fits.}
+If $\mu$ is very small or $\lambda$ very large, it can be cheapest to map all photos to the same point, $M = 0$.
+We say that a fit collapsed if it converged to a loss less than 0.01\% below that of $M = 0$.
+In tuning, we leave out combinations that collapse in any fold.
+For the test we had decided not to draw again, but to count the learned distance as zero.
+LMNN would then only guess, and blended LMNN would keep its Euclidean part.
+But none of the fits we report collapsed.
+
+\textbf{The control in Section~\ref{sec:results}.}
+The low accuracy with 150 PCs in Figure~\ref{fig:components} could come from unfinished fits instead of overfitting.
+So before the test we chose a control with 10 training people that had converged in all folds of tuning: LMNN with 100 PCs, $\mu = 0.1$, $\lambda = 0$ and $k = 5$.
+In the test, 19 of its 20 fits converged.
+With ten enrolled photos it reaches 38.8\% on new people, against 49.1\% for the tuned LMNN with 30 PCs.
+The difference is $-10.2$ points ($-12.5$ to $-8.0$).
+
+\textbf{The gain from the trace norm.}
+For each number of training people and enrolled photos, we compared the best combination in tuning with the best one that has $\lambda = 0$.
+With kNN, the trace norm gained between 0 and 0.3 points.
+
+\section{Derivations}
+\label{sec:derivations}
+
+\textbf{The gradient of LMNN.}
+With $v_{ij} = x_i - x_j$ we have $d_L^2(x_i,x_j) = v_{ij}^\top L^\top L\, v_{ij}$, and its gradient in $L$ is $2L\,v_{ij}v_{ij}^\top$.
+We write $C_{ij} = v_{ij}v_{ij}^\top$ and $A_{ij}$ for the photos $l$ of other people that are too close, so $1 + d_L^2(x_i,x_j) - d_L^2(x_i,x_l) > 0$.
+Only they contribute to the push term, and the gradient of \eqref{eq:lmnn} with the trace norm is
+\begin{equation*}
+  \begin{split}
+    \frac{2}{|T|}\,L\!\sum_{(i,j)\in T}\!\Big[&(1-\mu)\,C_{ij} + \mu\!\sum_{l\in A_{ij}}\!(C_{ij} - C_{il})\Big] \\
+    &+ 2\lambda L.
+  \end{split}
+\end{equation*}
+The last term follows from $\mathrm{tr}(L^\top L) = \sum_{ij} L_{ij}^2$.
+Exactly at a kink, $1 + d_L^2(x_i,x_j) = d_L^2(x_i,x_l)$, the hinge has no derivative and we use zero.
+
+\textbf{Every local minimum is a global one.}
+We write the loss as $F(M)$ with $M = L^\top L$ and want to show: if a square $L$ is a local minimum, no positive semidefinite $M'$ has a smaller loss.
+
+First, $F$ is convex in $M$.
+The target neighbours are fixed, so each $d_L^2(x_i,x_j) = v_{ij}^\top M v_{ij}$ is linear in $M$.
+The hinge of a linear function is convex, the weights $1-\mu$, $\mu$ and $\lambda$ are not negative, and the trace is linear.
+
+Now suppose that some $M'$ has $F(M') < F(M)$.
+Since $L$ is square, we can write it as $L = Q\sqrt{M}$ with an orthogonal matrix $Q$ (polar decomposition): if $L = U\Sigma V^\top$ is the singular value decomposition, then $\sqrt{M} = V\Sigma V^\top$ and $Q = UV^\top$.
+We walk from $M$ straight to $M'$ and take
+\begin{equation*}
+  M_t = (1-t)M + tM', \quad L_t = Q\sqrt{M_t}, \quad 0 \le t \le 1.
+\end{equation*}
+Then $L_t^\top L_t = M_t$, and because $F$ is convex,
+\begin{equation*}
+  F(M_t) \le (1-t)F(M) + tF(M') < F(M) \quad \text{for } t > 0.
+\end{equation*}
+The matrix square root is continuous, so $L_t$ comes as close to $L$ as we like for small $t$.
+So arbitrarily close to $L$ there is a smaller loss, and $L$ is no local minimum.
+
+We need the square $L$ because $M_t$ can have full rank. An $L$ with fewer rows could not represent it.
+This does not show that L-BFGS ends in a minimum: for example, the gradient is also zero at $L = 0$.
+
+\begin{table*}[!t]
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}rr*{5}{@{\hspace{6pt}}r@{\hspace{2.5pt}}l}@{}}
+    \toprule
+    & & \multicolumn{2}{l}{blended LMNN} & \multicolumn{2}{l}{blended LMNN} & \multicolumn{2}{l}{blended LMNN} & \multicolumn{2}{l}{LMNN} & \multicolumn{2}{l}{LMNN} \\
+    People & Photos & \multicolumn{2}{l}{$-$ LMNN} & \multicolumn{2}{l}{$-$ baseline} & \multicolumn{2}{l}{$-$ SVM} & \multicolumn{2}{l}{$-$ baseline} & \multicolumn{2}{l}{$-$ SVM} \\
+    \midrule
+    10 & 1 & 2.8 & (1.8, 3.8) & 3.2 & (1.8, 4.5) & 3.2 & (1.8, 4.5) & 0.3 & ($-$1.1, 1.7) & 0.3 & ($-$1.1, 1.7) \\
+     & 2 & 4.3 & (2.8, 5.7) & 3.6 & (2.9, 4.5) & $-$0.3 & ($-$1.3, 0.8) & $-$0.6 & ($-$2.2, 1.0) & $-$4.5 & ($-$6.2, $-$2.8) \\
+     & 5 & 6.8 & (5.1, 8.4) & 4.4 & (3.1, 5.7) & $-$5.9 & ($-$7.5, $-$4.4) & $-$2.4 & ($-$4.7, $-$0.1) & $-$12.7 & ($-$14.7, $-$10.8) \\
+     & 10 & 8.5 & (6.7, 10.4) & 3.4 & (2.0, 4.9) & $-$8.7 & ($-$10.9, $-$6.3) & $-$5.1 & ($-$7.5, $-$2.6) & $-$17.2 & ($-$19.7, $-$14.6) \\
+    \addlinespace
+    20 & 1 & 2.5 & (1.7, 3.4) & 5.5 & (4.1, 7.0) & 5.5 & (4.1, 7.0) & 3.0 & (1.4, 4.5) & 3.0 & (1.4, 4.5) \\
+     & 2 & 3.5 & (2.7, 4.3) & 6.7 & (5.2, 8.2) & 2.9 & (1.4, 4.4) & 3.3 & (1.8, 4.7) & $-$0.6 & ($-$2.0, 0.8) \\
+     & 5 & 5.1 & (4.0, 6.2) & 6.7 & (5.1, 8.3) & $-$3.8 & ($-$5.6, $-$1.9) & 1.6 & ($-$0.3, 3.5) & $-$8.9 & ($-$10.8, $-$6.9) \\
+     & 10 & 3.0 & (2.1, 4.0) & 3.9 & (1.6, 6.3) & $-$8.4 & ($-$11.1, $-$5.6) & 0.9 & ($-$1.2, 3.2) & $-$11.3 & ($-$13.7, $-$8.9) \\
+    \addlinespace
+    40 & 1 & 2.0 & (1.4, 2.6) & 7.5 & (5.5, 9.5) & 7.5 & (5.5, 9.5) & 5.5 & (3.8, 7.2) & 5.5 & (3.8, 7.2) \\
+     & 2 & 2.6 & (1.7, 3.5) & 8.6 & (6.6, 10.6) & 3.9 & (2.0, 5.8) & 6.0 & (4.1, 7.8) & 1.3 & ($-$0.4, 2.9) \\
+     & 5 & 4.5 & (3.3, 5.8) & 9.0 & (7.2, 10.9) & $-$1.2 & ($-$3.0, 0.8) & 4.5 & (1.9, 7.1) & $-$5.7 & ($-$7.9, $-$3.3) \\
+     & 10 & 4.2 & (3.3, 5.1) & 9.0 & (7.0, 11.2) & $-$4.0 & ($-$6.4, $-$1.5) & 4.9 & (2.6, 7.3) & $-$8.1 & ($-$10.7, $-$5.6) \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Paired differences on the 81 test people,} in percentage points, for every number of training people and enrolled photos. In brackets the approximate 95\% error bars. LMNN, blended LMNN and the baseline use kNN. With one photo the SVM equals the baseline. The error bars are not corrected for the number of comparisons, so a few could look clear by luck.}
+  \label{tab:gains}
+\end{table*}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics{accuracy_by_weight_fixed}
+  \caption{\textbf{The more weight on the learned distance, the more it fits the training people.} kNN with LMNN blended with the Euclidean distance. $a = 0$ is the Euclidean distance, $a = 1$ is LMNN alone. All other settings are the same everywhere: 100 whitened PCs, push weight $\mu = 0.1$, no trace norm, $k = 5$ neighbours, 10 enrolled photos. Solid: the 81 test people of LFW, with approximate 95\% error bars. Dashed: the 10, 20 or 40 training people with 20 photos each, where the closest other photo decides, so compare trends, not levels. Averages over 20 draws. With 10 training people, one of the 20 LMNN fits behind all points with $a > 0$ did not converge.}
+  \label{fig:fixed}
+\end{figure*}
+
+\textbf{What the blend does to $M$.}
+The whitened PCs have the identity as covariance matrix.%
+\footnote{Up to a factor $(N-1)/N$ for $N$ training photos, which is the same for both distances.}
+After a map $L$ the total variance is then $\mathrm{tr}(LL^\top) = \mathrm{tr}(M)$, and for the baseline with $L = I$ it is $m$.
+So the blend \eqref{eq:blend} is again a distance of the form \eqref{eq:distance}, with
+\begin{equation*}
+  M_{\text{blend}} = \frac{1-a}{m}\,I + \frac{a}{\mathrm{tr}(M)}\,M.
+\end{equation*}
+All its eigenvalues are at least $(1-a)/m$.
+So for $a < 1$ no direction within the $m$ PCs gets lost, whatever LMNN has learned.
+We scale all mapped photos to total variance 1, also for the SVM, so that $C$ and $\gamma$ always mean the same.
+
+\textbf{The SVM with one photo per person.}
+An SVM for two people decides by the sign of $f(x) = \sum_i \alpha_i y_i K(x_i,x) + b$, with the kernel $K$, the labels $y_i = \pm 1$, the offset $b$ and the dual variables $0 \le \alpha_i \le C$.
+They fulfil $\sum_i \alpha_i y_i = 0$, so with one photo each, $x_1$ and $x_2$, both get the same $\alpha > 0$, and
+\begin{equation*}
+  f(x) = \alpha\,\big[K(x_1,x) - K(x_2,x)\big] + b.
+\end{equation*}
+If $\alpha < C$, both photos lie on the margin, $f(x_1) = 1$ and $f(x_2) = -1$.
+Adding the two equations gives $b = -\frac{\alpha}{2}[K(x_1,x_1) - K(x_2,x_2)]$.
+If $\alpha = C$, more than one $b$ can be optimal. The solver in scikit-learn takes the middle of the possible values, which is the same $b$.
+For the two kernels we get
+\begin{align*}
+  \text{linear:} \quad f(x) &= \tfrac{\alpha}{2}\big[\|x-x_2\|^2 - \|x-x_1\|^2\big], \\
+  \text{RBF:} \quad f(x) &= \alpha\big[e^{-\gamma\|x-x_1\|^2} - e^{-\gamma\|x-x_2\|^2}\big].
+\end{align*}
+Both are positive exactly when $x$ is closer to $x_1$.
+So the person on the closest photo wins all their votes, and everybody else loses at least one.
+With more photos votes can be tied, and scikit-learn then takes the first name in the alphabet.
+
+\section{All results in numbers}
+\label{sec:tables}
+
+Table~\ref{tab:accuracy} holds the numbers behind Figure~\ref{fig:photos}, now also for the training people, and Table~\ref{tab:gains} the differences with their error bars.
+On the training people LMNN is always better than the baseline.
+With 10 of them it reaches at least 76\% and the baseline at most 46\%, but on new people LMNN is clearly behind for five and ten photos.
+
+The last rows of Table~\ref{tab:accuracy} belong to the outlook in Section~\ref{sec:conclusion}: an SVM trained on the enrolled photos after mapping them with blended LMNN.
+We tuned the settings of both together on the full grid.
+With 40 training people and ten photos it is 5.2 points (4.3 to 6.0) ahead of the SVM without a learned distance.
+
+Unlike in Figure~\ref{fig:weight}, only the blend weight $a$ changes in Figure~\ref{fig:fixed}.
+A larger $a$ always helps on the training people, but on new people it first helps and then hurts.

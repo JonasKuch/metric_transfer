@@ -131,20 +131,27 @@ def plot_accuracy(ax: Axes, curves: list[Curve]) -> None:
     tidy(ax)
 
 
-def plot_convergence(panels: dict[str, list[list[float]]]) -> Figure:
-    """Draw every loss curve relative to its start, with one panel per training set size."""
+def plot_convergence(panels: dict[str, dict[str, list[list[float]]]]) -> Figure:
+    """Draw every loss curve relative to its start: one panel per training set size, which
+    holds the curves of every method."""
     fig, axes = plt.subplots(
         1, len(panels), figsize=(WIDTH, 2.3), sharey=True, layout="constrained"
     )
-    for ax, (title, curves) in zip(axes, panels.items(), strict=True):
-        for losses in curves:
-            ax.plot(
-                [loss / losses[0] for loss in losses], color=STYLES["lmnn"].colour, lw=1
-            )
+    for ax, (title, methods) in zip(axes, panels.items(), strict=True):
+        for method, curves in methods.items():
+            for number, losses in enumerate(curves):
+                ax.plot(
+                    [loss / losses[0] for loss in losses],
+                    color=STYLES[method].colour,
+                    lw=1.2,
+                    # one entry in the legend for all curves of a method
+                    label="_" if number else method.replace("lmnn", "LMNN"),
+                )
         ax.set(title=title, xscale="symlog", xlim=(0, None), yscale="log")
         tidy(ax)
     axes[0].set_ylabel("loss / loss at the start")
     fig.supxlabel("iteration", fontsize="medium")
+    add_legend(fig, axes[0], n_columns=2)
     return fig
 
 

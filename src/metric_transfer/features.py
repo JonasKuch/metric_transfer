@@ -79,9 +79,13 @@ def lmnn_loss(
 
 
 def learn_lmnn(
-    X: np.ndarray, y: np.ndarray, push: float, trace: float = 0.0
+    X: np.ndarray,
+    y: np.ndarray,
+    push: float,
+    trace: float = 0.0,
+    start: np.ndarray | None = None,
 ) -> LmnnFit:
-    """Minimise the LMNN loss, starting from the Euclidean distance."""
+    """Minimise the LMNN loss. By default L starts at the Euclidean distance."""
     n_features = X.shape[1]
     targets = target_neighbours(X, y)
 
@@ -90,7 +94,7 @@ def learn_lmnn(
         loss, gradient = lmnn_loss(L, X, y, targets, push, trace)
         return loss, gradient.ravel()
 
-    start = np.eye(n_features).ravel()
+    start = (np.eye(n_features) if start is None else start).ravel()
     losses = [objective(start)[0]]
 
     def save_loss(intermediate_result: OptimizeResult) -> None:

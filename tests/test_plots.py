@@ -61,6 +61,11 @@ def test_legend_of_four_curves_fits_into_one_column():
 
 
 def test_convergence_is_relative_to_the_start():
-    fig = plot_convergence({"10 people": [[8, 4, 2]], "20 people": [[5, 5], [4, 1]]})
+    curves = {"lmnn": [[8, 4, 2], [5, 5]], "blended lmnn": [[4, 1]]}
+    fig = plot_convergence({"10 people": curves, "20 people": curves})
     assert list(fig.axes[0].lines[0].get_ydata()) == [1, 0.5, 0.25]
-    assert len(fig.axes[1].lines) == 2
+    assert len(fig.axes[1].lines) == 3
+    assert [text.get_text() for text in fig.legends[0].get_texts()] == [
+        "LMNN",
+        "blended LMNN",
+    ]

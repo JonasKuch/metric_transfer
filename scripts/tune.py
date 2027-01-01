@@ -35,6 +35,7 @@ from metric_transfer.experiment import (
     select,
     split_fold,
 )
+from metric_transfer.figures import find_one
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 TUNING = RESULTS / "tuning"
@@ -266,18 +267,21 @@ def fixed_by_blend(results: list[Result], tasks: list[Task]) -> list[Selected]:
 def selected_losses(
     results: list[Result], tasks: list[Task], selected: list[Selected]
 ) -> list[dict]:
-    """The loss curve of every fold, for the LMNN chosen for kNN with 10 enrolled photos."""
-    (features,) = (
-        chosen.features
-        for chosen in selected
-        if (chosen.n_enrolled, chosen.features.method, chosen.classifier.method)
-        == (10, "lmnn", "knn")
-    )
-    wanted = [task for task in tasks if task.features == features]
-    fits = sorted((r for r in results if r.task in wanted), key=lambda r: r.task.fold)
+    """The loss curve of every fold, for LMNN and blended LMNN with kNN and 10 photos."""
+    features = [
+        find_one(selected, method, "knn", 10).features
+        for method in ("lmnn", "blended lmnn")
+    ]
+    wanted = [task for f in features for task in tasks if task.features == f]
+    fits = {result.task: result for result in results if result.task in wanted}
     return [
-        {"fold": r.task.fold, "converged": r.converged, "losses": r.losses}
-        for r in fits
+        {
+            "method": task.features.method,
+            "fold": task.fold,
+            "converged": fits[task].converged,
+            "losses": fits[task].losses,
+        }
+        for task in wanted
     ]
 
 
