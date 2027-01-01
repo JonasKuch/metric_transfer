@@ -9,48 +9,38 @@ Otherwise the same person could be in training and test, and the distance could 
 Our photos come from Labeled Faces in the Wild (LFW)~\cite{huang2007}, a collection of news photos.
 We use them in grey, with $62 \times 47$ pixels.
 Before PCA, we normalise each photo on its own to mean 0 and variance 1, to reduce the influence of brightness and contrast.
-In the dataset there are 62 people with at least 20 photos. These are our \emph{development people}: we tune on them and draw all training people from them, with 20 photos each.
-The 81 people with 11 to 19 photos are our \emph{test people}, the new people of the final test.
-We enrol up to 10 photos of each, so at least one is left to recognise.
-This split is not random, so all methods face the same test people.
 
-On the training people, a distance that overfits can look best, so we cannot tune our hyperparameters (like $m$, $\lambda$ and $a$ for LMNN and blended LMNN, or $C$ and $\gamma$ for the SVM) by looking at the training accuracy.
-Instead we use five-fold cross-validation on the development people, again split by person.
-We divide the 62 people once into five groups of 12 or 13.
-In each fold, another group plays the new people, so after five folds every person has been new exactly once.
-From the other four groups we draw 10, 20 or 40 training people as the training set.
-To avoid information leakage, PCA, whitening and the learned distance are recomputed in each fold, using only the training people.
-Then we do what we would do with real new people: we enrol 1, 2, 5 or 10 photos of each and recognise other photos of them.
-We repeat this for ten random choices of enrolment photos and average, so that the result depends less on which photos we enrol.
-All methods get the same people and photos.
+First, we have to tune the hyperparameters, like $m$, $\lambda$ and $a$ for the distances or $C$ and $\gamma$ for the SVM.
+We cannot do this by looking at the accuracy on the training people, because a distance that overfits looks best exactly there.
+So we use five-fold cross-validation on the 62 people in the dataset with at least 20 photos, our \emph{development people}.
+We split them once at random into five groups of 12 or 13.
+In each fold, one group is left out and plays the new people, so every person is new exactly once.
+From the other four groups we draw 10, 20 or 40 training people at random, once per fold, with 20 photos each.
+Only on their photos do we compute PCA and whitening and learn the distance, so that no information leaks from the left-out group.
 
-We do this for every combination of hyperparameter values on a fixed grid (appendix).
-After the five folds, each of the 62 development people has been a new person once.
-For each method, number of training people and number of enrolled photos, we keep the combination with the best accuracy, averaged over these 62 people.
-The best values can therefore differ, for example between 10 and 40 training people.
-Because all 62 help to choose them, even for ``10 training people'', someone who really has only 10 people could not tune like this.
+Then we test on the left-out group.
+For each person we set aside 10 random photos and enrol 1, 2, 5 or all of them: kNN stores them, and the SVM is trained on them.
+All other photos of the group have to be recognised, and for each person we get the share that is recognised correctly (accuracy).
+We repeat this for ten random choices of enrolment photos and average.
+We do this for every combination of hyperparameters on a grid (appendix).
+For each method, number of training people and number of enrolled photos, we keep the combination with the best accuracy, averaged over all 62 people.
+So all 62 help to choose the hyperparameters, even for ``10 training people''.
+Someone who really has only 10 people could not tune like this.
+They could use LOO (leave-one-out) cross-validation instead.
 
-After tuning we want to evaluate the methods on the independent test people.
-In the test the settings are fixed, but the result still depends on who we learn from and which photos we enrol.
-So we draw the training people 20 times and test each learned distance in 20 rounds.
-In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold.
-A photo is only compared with its group, so guessing is right in about 9\% of the cases.
-For each person we set aside 10 random photos and recognise only the others.
-Of these 10 we enrol 1, 2, 5 or all, and leave the rest unused.
-So the photos to recognise are the same, however many we enrol.
-Their number differs between people, from one to nine.
-So we first compute the accuracy of each person, averaged over the 20 rounds, each with a new random choice of photos, and then average over people.
-This way every person counts the same.
-All methods get the same people, groups and photos.
-We ran this test once.
+After tuning, we evaluate the methods on people who were never used before: the 81 people with 11 to 19 photos, our \emph{test people}.
+The hyperparameters are now fixed, but the result still depends on who we learn from.
+So we draw the 10, 20 or 40 training people 20 times from all 62 development people and learn the distance again each time, which gives 20 different distances.
+Each of them is tested in 20 rounds.
+In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold, and a photo is only compared with its group. 
+As in tuning, we set aside 10 random photos per person, enrol 1, 2, 5 or all of them, and recognise the others, which are between one and nine. This gives us an accuracy for each person given the current split and enrolment photos in each round.
+For each person we average the accuracy over the 20 rounds.
+All methods get the same people, groups and photos, and we ran this test once.
 
-For each method we get a table with one row per draw and one column per test person, which holds their accuracy.
-The accuracy we report is the average of this table.
-Its entries are not independent: a good distance helps everybody, and an easy person is easy in every draw.
-So we bootstrap whole rows and whole columns: we pick 20 rows and, separately, 81 columns with replacement, and average the entries where they cross.
-We repeat this 10,000 times, and the middle 95\% of these averages is our error bar.
+This gives a table for each method, with one row for each of the 20 draws of training people and one column for each of the 81 test people.
+The accuracy we report is the average of this table, so every person counts the same.
+To see how uncertain it is, we bootstrap the table: we pick 20 rows and 81 columns with replacement, and get a new average from the selected entries. We repeat this 10,000 times, and the middle 95\% of these averages is our error bar.
+We take whole rows and columns because the entries are not independent: a good distance helps everybody, and an easy person is easy in every draw.
 To compare two methods, we subtract their tables first, and call the difference clear if its error bar does not contain zero.
 The error bars are approximate (appendix).
-They cover the choice of test people and of training people within our pool of 62, but not what 62 other development people would give.
-Before the test we fixed one main claim: with 40 training people, blended LMNN beats the SVM both with one and with two enrolled photos.
-All other comparisons are secondary and not corrected for their number.
+They cover the choice of test people and of training people within our 62 development people, but not what 62 other development people would give.
