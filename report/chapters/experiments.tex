@@ -1,3 +1,49 @@
 % !TEX root = ../main.tex
-\section{Experiments}
+\section{Testing on people nobody has seen}
 \label{sec:experiments}
+
+We want to know how well a distance works for people it has never seen.
+So we split the data by person, not by photo.
+Otherwise the same person could be in training and test, and the distance could look good only because it already knows them.
+
+Our photos come from Labeled Faces in the Wild (LFW)~\cite{huang2007}, a collection of news photos.
+We use them in grey, with $62 \times 47$ pixels.
+Before PCA, we normalise each photo on its own to mean 0 and variance 1, to reduce the influence of brightness and contrast.
+The 62 people with at least 20 photos are our \emph{development people}: we tune on them and draw all training people from them, with 20 photos each.
+The 81 people with 11 to 19 photos are our \emph{test people}, the new people of the final test.
+We enrol up to 10 photos of each, so at least one is left to recognise.
+This split is not random, so the two groups may differ, but all methods face the same test people.
+
+On the training people, a distance that overfits can look best, so we cannot choose the settings of Section~\ref{sec:methods} there.
+Instead we use five-fold cross-validation on the development people, again split by person.
+In each fold, 12 or 13 people play the new people, and we draw 10, 20 or 40 training people from the others.
+To avoid information leakage, PCA, whitening and the distance only see these training people.
+We then enrol photos of the new people and recognise others, as in the test below, for ten random choices of photos.
+All methods get the same people and photos.
+For each method, number of training people and number of enrolled photos, we keep the settings with the best accuracy, averaged over all 62 people.
+So all 62 help to choose the settings, even for ``10 training people''.
+Someone who really has only 10 people could not tune like this.
+
+In the test the settings are fixed, but the result still depends on who we learn from and which photos we enrol.
+So we draw the training people 20 times and test each learned distance in 20 rounds.
+In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold.
+A photo is only compared with its group, so guessing is right in about 9\% of the cases.
+For each person we set aside 10 random photos and recognise only the others.
+Of these 10 we enrol 1, 2, 5 or all, and leave the rest unused.
+So the photos to recognise are the same, however many we enrol.
+Their number differs between people, from one to nine.
+So we first compute the accuracy of each person, averaged over the 20 rounds, each with a new random choice of photos, and then average over people.
+This way every person counts the same.
+All methods get the same people, groups and photos.
+We ran this test once.
+
+For each method we get a table with one row per draw and one column per test person, which holds their accuracy.
+The accuracy we report is the average of this table.
+Its entries are not independent: a good distance helps everybody, and an easy person is easy in every draw.
+So we bootstrap whole rows and whole columns: we pick 20 rows and, separately, 81 columns with replacement, and average the entries where they cross.
+We repeat this 10,000 times, and the middle 95\% of these averages is our error bar.
+To compare two methods, we subtract their tables first, and call the difference clear if its error bar does not contain zero.
+The error bars are approximate (appendix).
+They cover the choice of test people and of training people within our pool of 62, but not what 62 other development people would give.
+Before the test we fixed one main claim: with 40 training people, blended LMNN beats the SVM both with one and with two enrolled photos.
+All other comparisons are secondary and not corrected for their number.
