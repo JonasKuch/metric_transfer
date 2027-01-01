@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import pytest
 
 from metric_transfer.plots import (
+    COLUMN_WIDTH,
     STYLES,
     Curve,
     Panel,
@@ -40,6 +41,23 @@ def test_panels_show_accuracies_in_percent_with_and_without_intervals():
         "new",
         "training",
     ]
+
+
+def test_legend_of_four_curves_fits_into_one_column():
+    labels = [
+        f"{m}, {who} people"
+        for m in ("baseline", "LMNN")
+        for who in ("new", "training")
+    ]
+    curves = [Curve(label, [Point(1, 0.5)], STYLES["lmnn"]) for label in labels]
+    axis = XAxis("photos", {1: "1"})
+    fig = plot_panels(
+        [[Panel("", "", curves)]], axis, 2, COLUMN_WIDTH, legend_columns=2
+    )
+    fig.canvas.draw()
+
+    legend = fig.legends[0].get_window_extent()
+    assert fig.bbox.x0 <= legend.x0 and legend.x1 <= fig.bbox.x1
 
 
 def test_convergence_is_relative_to_the_start():

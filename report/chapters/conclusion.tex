@@ -1,3 +1,14 @@
 % !TEX root = ../main.tex
-\section{Conclusion}
+\section{Few photos, enough people}
 \label{sec:conclusion}
+
+In our comparison with the SVM, learning a distance for kNN was worth it with few photos per new person and enough other people to learn from.
+With 40 training people, blended LMNN was clearly ahead for one and two photos, for five there was no clear difference, and for ten the SVM won.
+With 10 training people it was ahead for one photo only.
+In all 12 combinations we tested, it clearly beat LMNN alone and the baseline.
+
+We only used one dataset, small groups and one pool of 62 development people, who all helped to choose the settings, even for 10 training people.
+
+As an outlook, we also trained the SVM on photos mapped with blended LMNN.
+In the same test, with 40 training people and ten photos, it reached 72.7\%, against 67.6\% for the SVM in Figure~\ref{fig:photos}.
+So a learned distance can still help with ten photos, but then it is not enough to enrol the new people.

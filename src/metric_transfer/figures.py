@@ -8,7 +8,17 @@ from matplotlib.figure import Figure
 
 from metric_transfer.experiment import Selected
 from metric_transfer.final_test import FinalResult
-from metric_transfer.plots import STYLES, Curve, Panel, Point, XAxis, plot_panels
+from metric_transfer.plots import (
+    COLUMN_WIDTH,
+    STYLES,
+    WIDTH,
+    Curve,
+    Panel,
+    Point,
+    Style,
+    XAxis,
+    plot_panels,
+)
 
 Entry = Selected | FinalResult
 Entries = dict[int, list[Entry]]  # by number of training people
@@ -29,11 +39,11 @@ PHOTOS = XAxis(
     "enrolled photos per new person", {n: str(n) for n in N_ENROLLED}, log=True
 )
 WEIGHTS = XAxis(
-    "weight a of the learned metric (0 = Euclidean, 1 = learned metric alone)",
+    "blend weight $a$ (0: baseline, 1: learned distance alone)",
     {0: "0", 0.25: "0.25", 0.5: "0.5", 0.75: "0.75", 1: "1"},
 )
 COMPONENTS = XAxis(
-    "number of principal components", {n: str(n) for n in (10, 50, 100, 150)}
+    "number $m$ of whitened PCs", {n: str(n) for n in (10, 50, 100, 150)}
 )
 
 
@@ -75,11 +85,11 @@ def title(n_people: int) -> str:
 
 
 def curve_label(method: str, classifier: str) -> str:
-    """Whitened PCs are preprocessing, so kNN on them uses the Euclidean distance."""
-    if (method, classifier) == ("whitened", "knn"):
-        return "Euclidean + kNN"
-    if (method, classifier) == ("whitened", "svm"):
-        return "SVM on whitened PCs"
+    """Whitening is preprocessing, so "whitened" is the baseline or the plain SVM."""
+    if method == "whitened":
+        return {"knn": "baseline", "svm": "SVM"}[classifier]
+    if method == "pixels":
+        return f"{CLASSIFIER_NAMES[classifier]} on pixels"
     return f"{LABELS[method]} + {CLASSIFIER_NAMES[classifier]}"
 
 
@@ -90,23 +100,28 @@ def photo_curve(entries: list[Entry], method: str, classifier: str) -> Curve:
     return Curve(
         curve_label(method, classifier),
         points,
-        STYLES[method],
+        STYLES["svm" if (method, classifier) == ("whitened", "svm") else method],
         dashed=classifier == "svm",
     )
 
 
-def accuracy_by_photos(best: Entries) -> Figure:
-    """The metrics with kNN, and two plain SVMs."""
+def accuracy_by_photos(
+    best: Entries,
+    svms: tuple[str, ...] = ("pixels", "whitened"),
+    row_height: float = 3,
+    legend_columns: int = 3,
+) -> Figure:
+    """The learned distances with kNN, and plain SVMs."""
     panels = [
         Panel(
             title(n),
             "accuracy (%)",
             [photo_curve(entries, m, "knn") for m in ("whitened", *LEARNED)]
-            + [photo_curve(entries, m, "svm") for m in ("pixels", "whitened")],
+            + [photo_curve(entries, m, "svm") for m in svms],
         )
         for n, entries in best.items()
     ]
-    return plot_panels([panels], PHOTOS, row_height=3)
+    return plot_panels([panels], PHOTOS, row_height, legend_columns=legend_columns)
 
 
 def svm_on_metrics(best: Entries) -> Figure:
@@ -119,10 +134,16 @@ def svm_on_metrics(best: Entries) -> Figure:
         )
         for n, entries in best.items()
     ]
-    return plot_panels([panels], PHOTOS, row_height=2.6)
+    return plot_panels([panels], PHOTOS, row_height=2.6, legend_columns=3)
 
 
-def accuracy_by_weight(best: Entries, by_blend: Entries) -> Figure:
+def accuracy_by_weight(
+    best: Entries,
+    by_blend: Entries,
+    photos: tuple[int, ...] = (10, 1),
+    row_height: float = 2.1,
+    width: float = WIDTH,
+) -> Figure:
     def curve(n_people: int, learned: str, n_enrolled: int) -> Curve:
         whitened = find_one(best[n_people], "whitened", "knn", n_enrolled)
         plain = find_one(best[n_people], learned, "knn", n_enrolled)
@@ -137,18 +158,26 @@ def accuracy_by_weight(best: Entries, by_blend: Entries) -> Figure:
     rows = [
         [
             Panel(
-                title(n) if n_enrolled == 10 else "",
-                f"{name}: accuracy (%)",
+                title(n) if n_enrolled == photos[0] else "",
+                "accuracy (%)"
+                if len(photos) == 1
+                else f"{n_enrolled} enrolled: accuracy (%)",
                 [curve(n, learned, n_enrolled) for learned in ("lmnn", "lda")],
             )
             for n in best
         ]
-        for n_enrolled, name in ((10, "10 photos"), (1, "1 photo"))
+        for n_enrolled in photos
     ]
-    return plot_panels(rows, WEIGHTS, row_height=2.1)
+    return plot_panels(rows, WEIGHTS, row_height, width)
 
 
-def accuracy_by_components(best: Entries, by_components: Entries) -> Figure:
+def accuracy_by_components(
+    best: Entries,
+    by_components: Entries,
+    row_height: float = 2.6,
+    width: float = WIDTH,
+    legend_columns: int = 4,
+) -> Figure:
     """New and training people. A ring marks the settings of `accuracy_by_photos`."""
 
     def curves(n_people: int, method: str) -> list[Curve]:
@@ -161,11 +190,11 @@ def accuracy_by_components(best: Entries, by_components: Entries) -> Figure:
             for entry in entries
         ]
         training = [training_people(e.features.n_components, e) for e in entries]
-        label = "Euclidean" if method == "whitened" else LABELS[method]
+        label = "baseline" if method == "whitened" else LABELS[method]
         style = STYLES[method]
         return [
-            Curve(f"{label} (new)", new, style),
-            Curve(f"{label} (training)", training, style, dashed=True),
+            Curve(f"{label}, new people", new, style),
+            Curve(f"{label}, training people", training, style, dashed=True),
         ]
 
     panels = [
@@ -176,39 +205,68 @@ def accuracy_by_components(best: Entries, by_components: Entries) -> Figure:
         )
         for n in best
     ]
-    return plot_panels([panels], COMPONENTS, row_height=2.6)
+    return plot_panels([panels], COMPONENTS, row_height, width, legend_columns)
+
+
+def gains(entries: list[Entry], method: str, classifier: str) -> list[Point]:
+    """A learned distance with kNN, against a classifier on whitened PCs."""
+    return [
+        Point(
+            n,
+            *find_one(entries, method, "knn", n).gain_over(
+                find_one(entries, "whitened", classifier, n)
+            ),
+        )
+        for n in N_ENROLLED
+    ]
+
+
+def plot_gains(rows: list[list[Panel]], row_height: float, width: float) -> Figure:
+    fig = plot_panels(rows, PHOTOS, row_height, width)
+    for ax in fig.axes:
+        ax.axhline(0, color="#7a7974", lw=0.8)
+    return fig
+
+
+def gain_over_svm(best: Entries) -> Figure:
+    """Blended LMNN against the SVM: the answer of the report in one column."""
+    lines = {  # the last label completes the others, so the legend fits into one row
+        10: ("10", Style("#a99fe0", "o")),
+        20: ("20", Style("#7565c9", "s")),
+        40: ("40 training people", Style("#2f2380", "D")),
+    }
+    curves = [
+        Curve(label, gains(best[n], "blended lmnn", "svm"), style)
+        for n, (label, style) in lines.items()
+    ]
+    panel = Panel(
+        "blended LMNN + kNN against the SVM", "gain over the SVM (points)", curves
+    )
+    return plot_gains([[panel]], row_height=2, width=COLUMN_WIDTH)
 
 
 def paired_gains(best: Entries) -> Figure:
-    """Learned metrics with kNN, against the Euclidean baseline (top) and with an SVM (bottom)."""
-
-    def curve(entries: list[Entry], method: str, baseline: str) -> Curve:
-        points = [
-            Point(
-                n,
-                *find_one(entries, method, "knn", n).gain_over(
-                    find_one(entries, "whitened", baseline, n)
-                ),
-            )
-            for n in N_ENROLLED
-        ]
-        return Curve(f"{LABELS[method]} + kNN", points, STYLES[method])
+    """Learned distances with kNN, against the baseline (top) and the SVM (bottom)."""
 
     rows = [
         [
             Panel(
-                title(n) if baseline == "knn" else "",
-                f"gain over\n{curve_label('whitened', baseline)} (points)",
-                [curve(entries, method, baseline) for method in LEARNED],
+                title(n) if classifier == "knn" else "",
+                f"gain over the\n{curve_label('whitened', classifier)} (points)",
+                [
+                    Curve(
+                        curve_label(method, "knn"),
+                        gains(entries, method, classifier),
+                        STYLES[method],
+                    )
+                    for method in LEARNED
+                ],
             )
             for n, entries in best.items()
         ]
-        for baseline in CLASSIFIER_NAMES
+        for classifier in CLASSIFIER_NAMES
     ]
-    fig = plot_panels(rows, PHOTOS, row_height=2.1)
-    for ax in fig.axes:
-        ax.axhline(0, color="#7a7974", lw=0.8)
-    return fig
+    return plot_gains(rows, row_height=2.1, width=WIDTH)
 
 
 def accuracy_by_weight_fixed(by_blend_fixed: Entries) -> Figure:

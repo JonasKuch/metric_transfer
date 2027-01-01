@@ -24,7 +24,7 @@ The SVM has to be trained on the people it should recognise. The metric is learn
 Accuracies are for the **81 test people**, with settings fixed in tuning (`notebooks/04_test.ipynb`). **Tested** = the claim and its rule were fixed before the test (`claims.py`) and it holds. **Measured** = on the 62 development
 people only.
 **Our explanation** = fits the data, but was not tested directly. Figures are in `results/figures/test/`, those of the validation in `results/figures/`.
-Main report: `accuracy_by_photos`, `accuracy_by_weight`, `accuracy_by_components` and `paired_gains`, which gives the answer. The others go to the appendix.
+Main report (`*_report.pdf`): `accuracy_by_photos`, `gain_over_svm`, which gives the answer, `accuracy_by_components` and `accuracy_by_weight`. The others and the full versions, also `paired_gains`, go to the appendix.
 
 | | Step | Evidence | Status |
 |---|---|---|---|

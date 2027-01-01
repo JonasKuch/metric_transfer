@@ -16,10 +16,10 @@ So the natural question to ask is: in which settings is it worth learning a dist
 To find out, we try both on face recognition: kNN with a learned distance, and the support vector machine (SVM), a widely used classifier that we know from the course.
 
 The two methods learn from different people.
-An SVM has to be trained on the people it should recognise, the \emph{new people}.
-A distance only compares two photos, so we can learn it on many photos of other people, the \emph{training people}.
-The new people are then only \emph{enrolled}: we store a few photos of each with their names.
-We therefore expect the learned distance to help most when there are few photos per new person.
+An SVM has to be trained on the people it should recognise, we call them the \emph{new people}.
+A distance can be learned on photos of other people, the \emph{training people}, and used in kNN to classify the new people by storing a few photos of each with their names.
+We call this process \emph{enrollment}.
+We therefore expect the learned distance to help most when there are few photos per new person (too few for an SVM to learn effectively but enough for matching in a kNN with a learned distance).
 Guillaumin et al.~\cite{guillaumin2009} already recognised people from a single photo each, with a metric learned on another part of the same data collection (Labeled Faces in the Wild, which we also use).
 They did not compare it with a classifier trained on these people, and this is what we add.
 

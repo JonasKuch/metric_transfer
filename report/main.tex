@@ -7,8 +7,11 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{titlesec}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
+
+\titleformat*{\section}{\large\bfseries}
 
 \graphicspath{{../results/figures/test/}{../results/figures/}}
 
@@ -23,7 +26,9 @@
 % Main report: at most 4 pages
 \input{chapters/introduction}
 \input{chapters/methods}
+\input{chapters/figure_photos} % belongs to the results, but has to come this early to land on page 3
 \input{chapters/experiments}
+\input{chapters/results}
 \input{chapters/conclusion}
 \bibliographystyle{plainnat}
 \bibliography{references}
