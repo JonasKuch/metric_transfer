@@ -11,7 +11,7 @@ The SVM has to be trained on the people it should recognise. The metric is learn
 
 **Who plays which part:**
 - **LMNN is the main method:** the project is about metric learning, and LMNN is its textbook algorithm. **Blended LMNN** is our improvement of it.
-- **LDA is the comparison from the course,** only in the conclusion and the appendix: the closest method we know from class. It can be read as a learned metric too. Blended LDA only shows that the blend does
+- **LDA is not in the report:** it adds nothing essential to the question, and the SVM and kNN are methods from the course too. The results stay here and in the notebooks. It can be read as a learned metric too. Blended LDA only shows that the blend does
   not depend on LMNN (`accuracy_by_weight` and the full table).
 - The **SVM** is the direct classification method we compare with. We do not claim an answer for all classifiers.
 - **kNN with the Euclidean distance** is the baseline: it shows whether learning the distance gained anything. It never beats the SVM on whitened PCs, so any lead over the SVM has to come from learning.

@@ -231,20 +231,24 @@ def plot_gains(rows: list[list[Panel]], row_height: float, width: float) -> Figu
 
 
 def gain_over_svm(best: Entries) -> Figure:
-    """Blended LMNN against the SVM: the answer of the report in one column."""
+    """LMNN and blended LMNN against the SVM: the answer of the report in one column."""
     lines = {  # the last label completes the others, so the legend fits into one row
-        10: ("10", Style("#a99fe0", "o")),
-        20: ("20", Style("#7565c9", "s")),
-        40: ("40 training people", Style("#2f2380", "D")),
+        10: ("10", Style("#86c5bf", "o")),
+        20: ("20", Style("#36918a", "s")),
+        40: ("40 training people", Style("#0d4a46", "D")),
     }
-    curves = [
-        Curve(label, gains(best[n], "blended lmnn", "svm"), style)
-        for n, (label, style) in lines.items()
+    panels = [
+        Panel(
+            curve_label(method, "knn"),
+            "gain over the SVM (points)",
+            [
+                Curve(label, gains(best[n], method, "svm"), style)
+                for n, (label, style) in lines.items()
+            ],
+        )
+        for method in ("lmnn", "blended lmnn")
     ]
-    panel = Panel(
-        "blended LMNN + kNN against the SVM", "gain over the SVM (points)", curves
-    )
-    return plot_gains([[panel]], row_height=2, width=COLUMN_WIDTH)
+    return plot_gains([panels], row_height=2, width=COLUMN_WIDTH)
 
 
 def paired_gains(best: Entries) -> Figure:

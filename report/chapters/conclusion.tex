@@ -9,12 +9,6 @@ In all 12 combinations we tested, it clearly beat LMNN alone and the baseline.
 
 We only used one dataset, small groups and one pool of 62 development people, who all helped to choose the settings, even for 10 training people.
 
-As the closest method from the course, we also turned linear discriminant analysis (LDA) into a distance.
-It looks for directions in which different people are far apart compared with how much the photos of one person vary, and its projection can serve as $L$.
-With kNN and 2, 5 or 10 enrolled photos, LDA alone was ahead of LMNN alone by 1.7 to 2.3 points with 40 training people, but behind by 2.5 to 4.0 with 10.
-Blended with the Euclidean distance, they were at most 1.5 points apart in all 12 combinations of training people and photos, and in the two with a clear difference LDA was ahead (appendix).
-So the blend is not tied to LMNN.
-
 As an outlook, we also trained the SVM on photos mapped with blended LMNN.
 In the same test, with 40 training people and ten photos, it reached 72.7\%, against 67.6\% for the SVM in Figure~\ref{fig:photos}.
 So a learned distance can still help with ten photos, but then it is not enough to enrol the new people.
