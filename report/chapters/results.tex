@@ -42,7 +42,6 @@ With 10 training people it can do harm: for ten photos LMNN is 5.1 points behind
 The reason is that LMNN overfits to the few training people, as Figure~\ref{fig:components} shows for ten photos.
 With 10 training people, going from 30 to 150 PCs raises the accuracy on the training people from 76\% to 100\%, while on new people it falls from 49.1\% to 37.1\%.
 None of the fits with 150 PCs converged, but missing convergence alone cannot explain the drop: a control with 100 PCs, where 19 of 20 fits converged, is also 10.2 points worse than the tuned LMNN with 30 PCs (Appendix~\ref{sec:convergence}).
-With 40 training people, too many PCs do less harm: 54.5\% with 150, against 59.4\% with the tuned 70.
 
 Why do the usual remedies not solve this?
 With 30 PCs, the number that tuning chose, LMNN is not clearly behind the baseline with the same 30 PCs (49.1\% against 49.3\%).
@@ -51,16 +50,18 @@ So fewer PCs limit the overfitting, but they also throw away directions that hel
 The trace norm gained at most 0.3 points in tuning (Appendix~\ref{sec:convergence}).
 In theory it favours few directions too, so it may have the same problem.
 
-Our explanation is that LMNN does something similar within the PCs that it keeps: it learns what separates the few training people, and weakens other directions that new people may need.
+Our explanation for why the lead grows with the number of training people is that LMNN also overfits within the PCs that it keeps.
+With few people it finds patterns that only separate these people, and weakens other directions that new people may need.
+The more people it learns from, the harder it is to find such patterns, and the more of what it learns also holds for new people.
 We did not test this directly.
 But if it is true, pulling the distance back towards the Euclidean one should help, because this keeps all directions within the chosen PCs.
 This is the idea behind blended LMNN, and Figure~\ref{fig:weight} supports it: the blend beats both of its ends.
 With 10 training people and ten photos, it can use 70 PCs like the baseline, and reaches 57.6\%, against 54.2\% for the baseline and 49.1\% for LMNN alone.
 It is clearly ahead of both in all 12 combinations of training people and enrolled photos (Table~\ref{tab:gains} in Appendix~\ref{sec:tables}).
 The weight $a$ works like a regularisation parameter: a small $a$ adds bias towards the baseline, but should make the distance depend less on who the training people are.
-For ten photos, tuning chose $a = 0.25$ with 10 training people and $0.5$ with more.
+For ten photos, tuning chose 0.25 with 10 people, otherwise 0.5.
 
 With the blend, learning a distance beats the SVM in more cases (Figure~\ref{fig:gains}, right).
 With 40 training people it is clearly ahead for one enrolled photo, by 7.5 points, and for two, by 3.9 points.
-For five photos the error bar contains zero and the test cannot decide, and for ten the SVM is 4.0 points ahead.
+For five photos the test cannot decide, and for ten the SVM is 4.0 points ahead.
 With 20 training people the blend is also clearly ahead for one and two photos, with 10 for one only.

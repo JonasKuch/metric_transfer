@@ -81,15 +81,15 @@ So for our \emph{blended LMNN} we drop the trace norm and pull the learned dista
 \end{equation}
 Both distances use the same $m$ PCs, but they can have very different scales.
 So before we mix them, we map the training photos with the $L$ of each distance, and divide the squared distance by the total variance of the mapped photos (Appendix~\ref{sec:derivations}).
-Two random training photos then have the same squared distance on average in both, so $a$ really sets the shares.
+Two random training photos then have the same squared distance on average in the Euclidean and the learned distance, so $a$ really sets the shares.
 With $a = 0$ we get the baseline and with $a = 1$ the learned distance.
 In between, every PC that we kept still counts, and $a$ says how much we trust what we learned from the training people.
 It is tuned like the other settings.
 
 The direct classifier we compare with is an SVM, trained on the enrolled photos of the new people.
-We tune its kernel (linear or radial basis function, RBF), the penalty $C$ and the RBF parameter $\gamma$.
+We tune its kernel (linear or RBF), the penalty $C$ and the RBF parameter $\gamma$.
 An SVM only separates two classes, so we train one for every pair of new people, on the enrolled photos of these two.
 A new photo goes through all of them, each one votes for one of its two people, and the person with the most votes wins.
-Its preprocessing is the same whitening, also scaled to total variance 1, so it uses the photos of the training people too, but never their names.
+Its preprocessing is the same whitening, so it uses the photos of the training people too, but never their names.
 With one enrolled photo per person, the boundary between two people lies halfway between their photos, for both kernels and any $C$ and $\gamma$.
 The person on the closest photo therefore wins all their votes, and the SVM decides just like the baseline with the same $m$ (Appendix~\ref{sec:derivations}).
