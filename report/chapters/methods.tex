@@ -1,3 +1,101 @@
 % !TEX root = ../main.tex
-\section{Methods}
+\section{Learning a distance from other people}
 \label{sec:methods}
+
+To recognise a new photo, kNN compares it with all enrolled photos and takes the name that appears most often among the $k$ closest ones.
+If names are tied, the closest photo among them decides.
+What counts as close is up to us.
+A simple way to change the distance is to map the photos with a matrix $L$ first, and then to take the Euclidean distance as usual:
+\begin{equation}
+  \begin{split}
+    d_L^2(x,x') &= \|L(x-x')\|^2 \\
+                &= (x-x')^\top M\,(x-x'), \quad M = L^\top L.
+  \end{split}
+  \label{eq:distance}
+\end{equation}
+The map can stretch directions in which people differ and shrink those that mostly show the light.
+With $L = I$ we are back at the Euclidean distance.
+This is called a Mahalanobis distance~\cite{kulis2013,bellet2014}.
+All distances in this report have this form, they only differ in $L$.
+If $L$ removes a direction, two different photos can have distance zero, so strictly speaking $d_L$ is only a pseudometric.
+For kNN this is no problem, because it only needs to know which photos are closer.
+
+We could learn $L$ on the pixels directly.
+But a photo has 2,914 pixels and we learn from at most 800 photos, so $L$ would have far too much freedom.
+We therefore first reduce the photos with PCA, fitted on the training people, and keep the first $m$ principal components (PCs).
+In the Euclidean distance, the few PCs with the largest variance would then count the most, although nothing tells us that they show best who is on the photo.
+So we divide each PC by its standard deviation, which is called whitening.
+
+These whitened PCs are the preprocessed photos from Section~\ref{sec:introduction}, and from now on $x$ stands for them.
+The Euclidean distance between them is our baseline.
+Seen from the pixels it is already a Mahalanobis distance.
+But PCA and whitening use no names, so it does not know who is on the photos.
+
+The choice of $m$ matters.
+Whitening makes the last PCs as large as the first, and if they contain mostly noise, this noise is amplified.
+Keeping fewer PCs is therefore our first regulariser.
+We tune $m$ for each method separately, so the kind of preprocessing is always the same, but $m$ is not.
+
+The baseline gives every whitened PC the same weight, although some may say more about the person than others.
+The names of the training people can tell us which.
+LMNN~\cite{weinberger2009} starts from what kNN needs: the closest photos should show the same person.
+For each training photo $x_i$ we fix three \emph{target neighbours} before the learning starts: the three other photos of the same person that are closest to it in the baseline distance.
+This number has nothing to do with the $k$ of kNN.
+Let $T$ be the set of all pairs $(i,j)$ where $x_j$ is a target neighbour of $x_i$, and let $y_i$ be the person on photo $i$.
+LMNN minimises
+\begin{equation}
+  \begin{split}
+    \frac{1}{|T|}&\sum_{(i,j)\in T}\Big[(1-\mu)\,d_L^2(x_i,x_j) \\
+    &+ \mu\!\!\sum_{l:\,y_l\neq y_i}\!\!\big[1 + d_L^2(x_i,x_j) - d_L^2(x_i,x_l)\big]_+\Big],
+  \end{split}
+  \label{eq:lmnn}
+\end{equation}
+where $[z]_+ = \max(z,0)$.
+The first term pulls the target neighbours towards $x_i$, the second one pushes photos of other people away.
+It is the hinge loss that we know from the SVM: a photo of another person costs nothing if its squared distance to $x_i$ is larger than that of the target neighbour by at least 1.
+The weight $\mu \in [0,1]$ between the two terms is tuned.
+We minimise \eqref{eq:lmnn} over $L$ with L-BFGS, a standard gradient-based method, and start at $L = I$, which is the baseline.%
+\footnote{The original solver takes subgradient steps on $M$, where the problem is convex, and projects back to the positive semidefinite matrices.
+$L^\top L$ is always positive semidefinite, so with $L$ a standard solver is enough.
+The problem is then not convex, but since $L$ is square, every local minimum is still a global one (appendix).
+L-BFGS is made for smooth functions and the hinge has kinks, so we check the convergence in the appendix.
+We did not compare the two solvers.}
+
+LDA uses the same names in a different way.
+It looks for directions in which different people are far apart compared with how much the photos of one person vary, and this has a closed-form solution.
+We know LDA as a classifier, but here we only take its projection as $L$, scaled so that the variance within a person, averaged over the training people, is the same in every direction, and apply kNN as before.
+With 10 training people it gives at most 9 directions, in general one less than there are people, and we tune how many we keep.
+
+Both methods learn from few people, so they can overfit to them.
+For LMNN we can count: the distance only depends on the symmetric matrix $M$, which has $m(m+1)/2 = 2{,}485$ free numbers with $m = 70$ PCs, while 40 training people give us 800 photos.
+The usual remedies are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
+Our LMNN uses both remedies, with $m$ and $\lambda \ge 0$ tuned.
+The trace is the sum of the eigenvalues of $M$, which are never negative, so the penalty acts like a lasso on them.
+In theory, both remedies therefore favour a distance that uses fewer directions.
+But a direction that does not help to tell the training people apart may be just the one we need for a new person.
+
+So for our \emph{blended LMNN} we drop the trace norm and pull the learned distance towards the Euclidean one instead of towards zero.
+Both distances use the same $m$ PCs and are first brought to the same scale:
+\begin{equation}
+  d^2 = (1-a)\,d^2_{\text{Euclidean}} + a\,d^2_{\text{learned}}, \quad 0 \le a \le 1.
+  \label{eq:blend}
+\end{equation}
+Without the same scale, the one with the larger numbers would count more than $a$ says.
+To get it, we map the training photos with the $L$ of each distance, add up the variances of all their coordinates, and divide the squared distance by this sum, the total variance.
+For the baseline the sum is simply $m$, because every whitened PC has variance 1.
+Two random training photos then have the same squared distance on average in both cases, and $a$ really sets the shares.
+With $a = 0$ we get the baseline and with $a = 1$ the learned distance.
+In between, every PC that we kept still counts, and $a$ says how much we trust what we learned from the training people.
+It is tuned like the other settings.
+Information-theoretic metric learning (ITML) follows the same principle: it penalises how far $M$ moves away from a starting matrix, often the identity~\cite{bellet2014}.
+Ours is simpler, because we learn first and mix afterwards.
+The same works with any learned distance.
+We also blend LDA, to see whether the idea depends on LMNN.
+
+The direct classifier we compare with is an SVM, trained on the enrolled photos of the new people.
+We tune its kernel (linear or RBF), the penalty $C$ and the RBF parameter $\gamma$.
+For more than two people, it trains one SVM per pair and lets them vote.
+Its preprocessing is the same whitening, also scaled to total variance 1, so it uses the photos of the training people too, but never their names.
+With one enrolled photo per person, the boundary between two people lies halfway between their photos, for both kernels and any $C$ and $\gamma$.
+The closest photo therefore wins all its votes, and the SVM decides just like the baseline.
+In this case there is nothing to tune except $m$.
