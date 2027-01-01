@@ -68,31 +68,29 @@ We did not compare the two solvers.}
 
 LMNN learns from few people, so it can overfit to them.
 We can count: the distance only depends on the symmetric matrix $M$, which has $m(m+1)/2 = 2{,}485$ free numbers with $m = 70$ PCs, while 40 training people give us 800 photos.
-The usual remedies are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
+The usual remedies to counteract overfitting are to keep fewer PCs or to add a penalty $\lambda\,\mathrm{tr}(M)$ to \eqref{eq:lmnn}, the trace norm.
 Our LMNN uses both remedies, with $m$ and $\lambda \ge 0$ tuned.
 The trace is the sum of the eigenvalues of $M$, which are never negative, so the penalty acts like a lasso on them.
 In theory, both remedies therefore favour a distance that uses fewer directions.
 But a direction that does not help to tell the training people apart may be just the one we need for a new person.
 
-So for our \emph{blended LMNN} we drop the trace norm and pull the learned distance towards the Euclidean one instead of towards zero.
-Both distances use the same $m$ PCs and are first brought to the same scale:
+So for our \emph{blended LMNN} we drop the trace norm and pull the learned distance towards the Euclidean one instead of towards zero:
 \begin{equation}
   d^2 = (1-a)\,d^2_{\text{Euclidean}} + a\,d^2_{\text{learned}}, \quad 0 \le a \le 1.
   \label{eq:blend}
 \end{equation}
-Without the same scale, the one with the larger numbers would count more than $a$ says.
-To get it, we map the training photos with the $L$ of each distance, add up the variances of all their coordinates, and divide the squared distance by this sum, the total variance.
-For the baseline the sum is simply $m$, because every whitened PC has variance 1.
-Two random training photos then have the same squared distance on average in both cases, and $a$ really sets the shares.
+Both distances ($d_{\text{Euclidean}}$ and $d_{\text{learned}}$) use the same $m$ PCs and are first brought to the same scale, by dividing each squared distance by the total variance of the training photos after mapping them with its $L$.
+Two random training photos then have the same squared distance on average in both, so $a$ really sets the shares.
 With $a = 0$ we get the baseline and with $a = 1$ the learned distance.
 In between, every PC that we kept still counts, and $a$ says how much we trust what we learned from the training people.
 It is tuned like the other settings.
-Information-theoretic metric learning (ITML) follows the same principle: it penalises how far $M$ moves away from a starting matrix, often the identity~\cite{bellet2014}.
-Ours is simpler, because we learn first and mix afterwards.
 
 The direct classifier we compare with is an SVM, trained on the enrolled photos of the new people.
 We tune its kernel (linear or RBF), the penalty $C$ and the RBF parameter $\gamma$.
-For more than two people, it trains one SVM per pair and lets them vote.
+An SVM only separates two classes, so we train one for every pair of new people, on the enrolled photos of these two.
+To choose between 12 people, for example, we need $12 \cdot 11 / 2 = 66$ SVMs.
+A new photo goes through all of them, each one votes for one of its two people, and the person with the most votes wins.
+If the photo shows Anna, the 11 SVMs that know her should all vote for her, while anyone else then loses at least the vote against Anna and gets at most 10.
 Its preprocessing is the same whitening, also scaled to total variance 1, so it uses the photos of the training people too, but never their names.
 With one enrolled photo per person, the boundary between two people lies halfway between their photos, for both kernels and any $C$ and $\gamma$.
 The closest photo therefore wins all its votes, and the SVM decides just like the baseline.

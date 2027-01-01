@@ -9,21 +9,28 @@ Otherwise the same person could be in training and test, and the distance could 
 Our photos come from Labeled Faces in the Wild (LFW)~\cite{huang2007}, a collection of news photos.
 We use them in grey, with $62 \times 47$ pixels.
 Before PCA, we normalise each photo on its own to mean 0 and variance 1, to reduce the influence of brightness and contrast.
-The 62 people with at least 20 photos are our \emph{development people}: we tune on them and draw all training people from them, with 20 photos each.
+In the dataset there are 62 people with at least 20 photos. These are our \emph{development people}: we tune on them and draw all training people from them, with 20 photos each.
 The 81 people with 11 to 19 photos are our \emph{test people}, the new people of the final test.
 We enrol up to 10 photos of each, so at least one is left to recognise.
-This split is not random, so the two groups may differ, but all methods face the same test people.
+This split is not random, so all methods face the same test people.
 
-On the training people, a distance that overfits can look best, so we cannot choose the settings of Section~\ref{sec:methods} there.
+On the training people, a distance that overfits can look best, so we cannot tune our hyperparameters (like $m$, $\lambda$ and $a$ for LMNN and blended LMNN, or $C$ and $\gamma$ for the SVM) by looking at the training accuracy.
 Instead we use five-fold cross-validation on the development people, again split by person.
-In each fold, 12 or 13 people play the new people, and we draw 10, 20 or 40 training people from the others.
-To avoid information leakage, PCA, whitening and the distance only see these training people.
-We then enrol photos of the new people and recognise others, as in the test below, for ten random choices of photos.
+We divide the 62 people once into five groups of 12 or 13.
+In each fold, another group plays the new people, so after five folds every person has been new exactly once.
+From the other four groups we draw 10, 20 or 40 training people as the training set.
+To avoid information leakage, PCA, whitening and the learned distance are recomputed in each fold, using only the training people.
+Then we do what we would do with real new people: we enrol 1, 2, 5 or 10 photos of each and recognise other photos of them.
+We repeat this for ten random choices of enrolment photos and average, so that the result depends less on which photos we enrol.
 All methods get the same people and photos.
-For each method, number of training people and number of enrolled photos, we keep the settings with the best accuracy, averaged over all 62 people.
-So all 62 help to choose the settings, even for ``10 training people''.
-Someone who really has only 10 people could not tune like this.
 
+We do this for every combination of hyperparameter values on a fixed grid (appendix).
+After the five folds, each of the 62 development people has been a new person once.
+For each method, number of training people and number of enrolled photos, we keep the combination with the best accuracy, averaged over these 62 people.
+The best values can therefore differ, for example between 10 and 40 training people.
+Because all 62 help to choose them, even for ``10 training people'', someone who really has only 10 people could not tune like this.
+
+After tuning we want to evaluate the methods on the independent test people.
 In the test the settings are fixed, but the result still depends on who we learn from and which photos we enrol.
 So we draw the training people 20 times and test each learned distance in 20 rounds.
 In each round we split the test people at random into groups of 11 or 12, about as many as in a tuning fold.
