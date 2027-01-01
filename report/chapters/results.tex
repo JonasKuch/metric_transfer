@@ -50,7 +50,8 @@ So fewer PCs limit the overfitting, but they also throw away directions that hel
 The trace norm gained at most 0.3 points in tuning (Appendix~\ref{sec:convergence}).
 In theory it favours few directions too, so it may have the same problem.
 
-Our explanation for why the lead grows with the number of training people is that LMNN also overfits within the PCs that it keeps.
+So to come back to our question: why does the lead over the SVM grow with the number of training people?
+Our explanation is that LMNN still overfits within the PCs that it keeps.
 With few people it finds patterns that only separate these people, and weakens other directions that new people may need.
 The more people it learns from, the harder it is to find such patterns, and the more of what it learns also holds for new people.
 We did not test this directly.
