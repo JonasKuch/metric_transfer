@@ -11,16 +11,16 @@
 
 \begin{figure}[t]
   \centering
-  \includegraphics{accuracy_by_components_report}
-  \caption{\textbf{LMNN overfits with few training people.} kNN with the Euclidean distance (baseline) or LMNN, for 10 enrolled photos. Solid: the 81 test people of LFW. Dashed: the training people (20 photos each), where the closest other photo decides, so compare trends, not levels. For every number $m$ of whitened PCs, the other settings were tuned on the development people. Rings: the tuned $m$. With 10 training people many LMNN fits from 50 PCs on did not converge. Error bars: approximate 95\% intervals.}
-  \label{fig:components}
+  \includegraphics{accuracy_by_weight_report}
+  \caption{\textbf{The blend beats both ends.} kNN on the 81 test people of LFW with 10 enrolled photos, for LMNN blended with the Euclidean distance (baseline). $a = 0$ is the baseline, $a = 1$ is LMNN alone, tuned with its trace norm as in Figure~\ref{fig:photos}. For every weight $a$, the other settings were tuned on the development people, so this is not the effect of $a$ alone. Error bars: approximate 95\% intervals.}
+  \label{fig:weight}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics{accuracy_by_weight_report}
-  \caption{\textbf{The blend beats both ends.} kNN on the 81 test people of LFW with 10 enrolled photos, for LMNN blended with the Euclidean distance (baseline). $a = 0$ is the baseline, $a = 1$ is LMNN alone, tuned with its trace norm as in Figure~\ref{fig:photos}. For every weight $a$, the other settings were tuned on the development people, so this is not the effect of $a$ alone. Error bars: approximate 95\% intervals.}
-  \label{fig:weight}
+  \includegraphics{accuracy_by_components_report}
+  \caption{\textbf{LMNN overfits with few training people.} kNN with the Euclidean distance (baseline) or LMNN, for 10 enrolled photos. Solid: the 81 test people of LFW. Dashed: the training people (20 photos each), where the closest other photo decides, so compare trends, not levels. For every number $m$ of whitened PCs, the other settings were tuned on the development people. Rings: the tuned $m$. With 10 training people many LMNN fits from 50 PCs on did not converge. Error bars: approximate 95\% intervals.}
+  \label{fig:components}
 \end{figure}
 
 We start with the main question: when does a learned distance beat the SVM?
@@ -28,7 +28,7 @@ Figure~\ref{fig:photos} shows the accuracies, and Figure~\ref{fig:gains} the dif
 With 40 training people blended LMNN is clearly ahead for one enrolled photo, by 7.5 points, and for two, by 3.9 points, so our main claim holds.
 For five photos the error bar contains zero and the test cannot decide, and for ten the SVM is 4.0 points ahead.
 With 10 training people blended LMNN is clearly ahead for one photo only, and with 20 also for two.
-All LMNN fits behind this converged (appendix).
+For all LMNN and blended LMNN results in Figures~\ref{fig:photos} and~\ref{fig:gains}, the optimisation converged in each of the 20 draws (appendix).
 
 The lead shrinks with every photo, as we expected in Section~\ref{sec:introduction}: each photo tells the SVM more about the new people, while the distance only learns from others.
 But why does it grow with the number of training people?
@@ -37,17 +37,25 @@ The baseline never beats the SVM, so the lead has to come from learning the dist
 With 40 training people this pays off: LMNN alone is 4.5 to 6.0 points ahead of the baseline.
 With 10 it can do harm: for ten photos LMNN is 5.1 points behind the baseline, even after tuning.
 
-Figure~\ref{fig:components} shows that LMNN overfits.
-More PCs give it more free numbers.
-With 10 training people, going from 30 to 150 PCs brings it from 76\% to 100\% on the training people, but from 49.1\% down to 37.1\% on new people.
-With 40 training people the drop is smaller.
-No fit with 10 people and 150 PCs converged, so we also tested a control where 19 of 20 did: 100 PCs, $\mu = 0.1$ and no trace norm.
-It is also worse than the tuned LMNN with 30 PCs, by 10.2 points, so missing convergence alone cannot explain the drop.
-Fewer PCs help, but the trace norm gained at most 0.3 points in tuning.
-Our explanation, which we did not test: LMNN shrinks directions that do not separate the training people, but that new people need.
-
-The blend keeps all directions within the chosen PCs, and Figure~\ref{fig:weight} shows that it beats both of its ends.
-With 10 training people and ten photos, blended LMNN reaches 57.6\%, the baseline 54.2\% and LMNN alone 49.1\%.
+Our explanation is overfitting: LMNN learns what separates the few training people, and weakens other directions that new people may need.
+We did not test directly whether these directions are the reason.
+But if they are, pulling the distance back towards the Euclidean one should help, because this keeps all directions within the chosen PCs.
+This is the idea behind blended LMNN, and Figure~\ref{fig:weight} shows that it works: the blend beats both of its ends.
+With 10 training people and ten photos, it reaches 57.6\%, the baseline 54.2\% and LMNN alone 49.1\%.
 It is clearly ahead of both in all 12 combinations of training people and enrolled photos (appendix).
 The weight $a$ works like a regularisation parameter: a small $a$ adds bias towards the baseline, but should make the distance depend less on who the training people are.
 For ten photos, tuning chose $a = 0.25$ with 10 training people and $0.5$ with 20 and 40, so with few people it relied less on the learned distance.
+
+What about the usual remedies, that should reduce overfitting: fewer PCs and the trace norm?
+Figure~\ref{fig:components} shows that the number of PCs matters a lot.
+For ten photos and 10 training people, going from 150 down to 30 PCs raises the accuracy on new people from 37.1\% to 49.1\%, while it falls from 100\% to 76\% on the training people, as expected if LMNN overfits.
+But even with 30 PCs, the best number in tuning, LMNN stays behind the baseline.
+With 40 training people the number of PCs matters less.
+
+The trace norm gained at most 0.3 points in tuning, compared with $\lambda = 0$.
+
+
+A possible explanation, which we did not test, is that both remedies favour few directions, so they cannot bring back those that new people need.
+
+No fit with 10 people and 150 PCs converged, so we also tested a control where 19 of 20 did: 100 PCs, $\mu = 0.1$ and no trace norm.
+It is also worse than the tuned LMNN with 30 PCs, by 10.2 points, so missing convergence alone cannot explain the drop.
