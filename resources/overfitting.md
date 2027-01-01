@@ -1,28 +1,29 @@
 # Overfitting of the learned metrics, and our countermeasure
 
 All numbers are validation accuracies on new people from the 62 development people (20 photos per training person).
+**"Euclidean" is the baseline:** the Euclidean distance on whitened PCs. Whitening is preprocessing here, all methods below start from it.
 Sections 1 to 3 use the tuning of step 3, section 4 the one of step 3b. **The results on the test people are in section 5,** and the report uses those.
 
 ## 1. What we saw
 
-With few training people, a metric learned from labels is **worse** than plain whitening, which uses no labels.
+With few training people, a metric learned from labels is **worse** than the Euclidean baseline, which uses no labels.
 Best settings of each method, kNN, 10 enrolled photos per new person:
 
-| Training people | Whitened | LDA | LMNN |
+| Training people | Euclidean | LDA | LMNN |
 |---|---|---|---|
 | 10 | **45.5%** | 40.1% | 43.8% |
 | 20 | 45.7% | 49.7% | **49.9%** |
 | 40 | 46.3% | **53.9%** | 53.7% |
 
-- Whitening hardly gains from more people. LDA and LMNN gain a lot.
-- With 10 people, LDA is 5.4 points worse than whitening (95% interval 2.1 to 8.7). For LMNN the 1.8 points are within the noise.
-- With only 1 enrolled photo, the learned metrics are not worse even with 10 people (LMNN 24.9%, LDA 24.1%, whitened 22.8%).
+- The baseline hardly gains from more people. LDA and LMNN gain a lot.
+- With 10 people, LDA is 5.4 points worse than the baseline (95% interval 2.1 to 8.7). For LMNN the 1.8 points are within the noise.
+- With only 1 enrolled photo, the learned metrics are not worse even with 10 people (LMNN 24.9%, LDA 24.1%, Euclidean 22.8%).
 
 ## 2. Why this is overfitting
 
 10 training people, "training people" against "new people", with the best other settings for every number of PCs:
 
-| PCs | Whitened: training | Whitened: new | LMNN: training | LMNN: new |
+| PCs | Euclidean: training | Euclidean: new | LMNN: training | LMNN: new |
 |---|---|---|---|---|
 | 20 | 55% | 39.5% | 66% | 43.1% |
 | 30 | 55% | 41.8% | 79% | **43.8%** |
@@ -33,16 +34,16 @@ Best settings of each method, kNN, 10 enrolled photos per new person:
 *Training: leave-one-out, nearest photo, among 10 people. New: kNN, 10 enrolled photos, among 12 or 13 people. Compare the trends, not the levels.*
 
 - **With more PCs, LMNN becomes perfect on its training people and worse on new ones.** LDA does the same: 98% against 34.3% at 100 PCs.
-  Whitening does not: on new people it hardly changes from 50 PCs on.
+  The baseline does not: on new people it hardly changes from 50 PCs on.
 - **More training people delay it, but do not remove it.** With 40 people, LDA is best at 70 PCs (53.9%) and falls to 49.4% at 150, while its training
-  accuracy rises from 57 to 74%. It stays above whitening there (43.6%).
+  accuracy rises from 57 to 74%. It stays above the baseline there (43.6%).
 
 **Our explanation** (fits the data, but not tested directly):
 
 - The metric keeps what separates the training people. With 10 people, part of that is specific to them. Directions
   that would separate new people are weakened, because they were not needed.
 - LDA has at most (people - 1) directions, so only 9 with 10 people. Everything else about a face is lost.
-- Whitening never sees who is who, so it cannot overfit to that. It can use 70 to 100 PCs, where LMNN has to stop at about 30.
+- The baseline never sees who is who, so it cannot overfit to that. It can use 70 to 100 PCs, where LMNN has to stop at about 30.
 - What counts is the number of **people**, not only of photos: 10 people show few of the ways in which faces differ.
 
 ## 3. What did not help enough
@@ -50,29 +51,29 @@ Best settings of each method, kNN, 10 enrolled photos per new person:
 We tuned the number of PCs, the number of LDA directions, the push weight and the trace norm. The results in section 1
 already include all of them.
 
-- **Fewer PCs** help most, but also throw away information that whitening uses.
+- **Fewer PCs** help most, but also throw away information that the baseline uses.
 - **The trace norm** gained at most 0.3 points over a weight of 0, for every training size and number of enrolled photos.
 
 A likely reason: in theory, these regularisers favour fewer directions. The trace norm pulls M towards **zero**. The overall
 shrinking has no effect, because we scale all features to total variance 1; only the balance between directions changes.
 
-## 4. The countermeasure: pull towards whitening instead
+## 4. The countermeasure: pull towards the Euclidean distance instead
 
-$$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
+$$d^2 = (1-a)\,d^2_{\text{Euclidean}} + a\,d^2_{\text{learned}}$$
 
-- a = 0 is whitening and a = 1 the learned metric. Both parts have total variance 1. a is tuned by the same
+- a = 0 is the Euclidean baseline and a = 1 the learned metric. Both parts are first scaled to total variance 1. a is tuned by the same
   cross-validation as all other settings.
-- The squared distances are averaged in the same way: d² = (1 - a) d²(whitened) + a d²(learned). In code we put both
+- As matrices on the whitened PCs, this mixes the identity and M_learned, each divided by its total variance. In code we put both
   sets of features side by side, scaled by √(1 - a) and √a (`blend` in `features.py`).
 - **Idea:** with little data, stay close to a default that already works, and move away only as far as the data justifies.
   This is the same principle as in ITML, which penalises the distance from a starting metric M₀, for example the
   identity. Ours is simpler: we learn first and mix afterwards.
-- It is a bias-variance trade-off. Whitening ignores the labels but is stable, the learned metric uses them but depends
+- It is a bias-variance trade-off. The Euclidean distance ignores the labels but is stable, the learned metric uses them but depends
   strongly on the few training people.
 
 **Results of the full run** (step 3b). Best settings of each method, kNN:
 
-| Training people | Enrolled photos | Whitened | LDA | LMNN | Blended LDA | Blended LMNN |
+| Training people | Enrolled photos | Euclidean | LDA | LMNN | Blended LDA | Blended LMNN |
 |---|---|---|---|---|---|---|
 | 10 | 1 | 22.8 | 24.1 | 24.9 | **27.0** | 26.9 |
 | 10 | 10 | 45.5 | 40.1 | 43.8 | **50.2** | **50.2** |
@@ -82,12 +83,12 @@ $$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
 | 40 | 10 | 46.3 | 53.9 | 53.7 | **56.4** | **56.4** |
 
 - **The blend is ahead in every case we tried** (3 training sizes, 1, 2, 5 and 10 photos, kNN and SVM).
-- **It turns harm into help:** with 10 people and 10 photos, LMNN alone is not better than whitening (-1.8 points, within the noise), blended it is 4.6 points better
+- **It turns harm into help:** with 10 people and 10 photos, LMNN alone is not better than the baseline (-1.8 points, within the noise), blended it is 4.6 points better
   (95% interval 3.0 to 6.2). For LDA it goes from -5.4 to +4.7.
 - **Blended LMNN is clearly ahead of plain LMNN in every case** with kNN. The gain is largest with 10 people and 10 photos (6.4 points) and smallest with 40
   people and 1 photo (1.4).
 - **Blended LDA and blended LMNN are level:** they differ by at most 0.8 points. Pulling
-  towards whitening matters more than how the metric was learned.
+  towards the Euclidean distance matters more than how the metric was learned.
 - **Against a plain SVM** (whitened PCs, trained on the new people), blended LMNN + kNN wins with 1 photo for every training size, and with 2 photos for 20 and 40
   people. With 10 photos the SVM wins.
 - **Outlook:** the blend also helps an SVM: with 10 photos 61.8 / 64.9 / 67.0% for 10 / 20 / 40 people, against 58.5 / 59.4 / 64.0% for the best unblended features.
@@ -112,7 +113,7 @@ $$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
 
 81 test people, kNN, 20 draws of training people (`notebooks/04_test.ipynb`):
 
-| Training people | Enrolled photos | Whitened | LDA | LMNN | Blended LDA | Blended LMNN |
+| Training people | Enrolled photos | Euclidean | LDA | LMNN | Blended LDA | Blended LMNN |
 |---|---|---|---|---|---|---|
 | 10 | 1 | 28.0 | 27.4 | 28.3 | **31.7** | 31.1 |
 | 10 | 10 | 54.2 | 45.0 | 49.1 | **58.1** | 57.6 |
@@ -121,17 +122,17 @@ $$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
 | 40 | 1 | 28.7 | 35.0 | 34.2 | 36.1 | **36.2** |
 | 40 | 10 | 54.6 | 61.6 | 59.4 | 63.0 | **63.6** |
 
-- **The overfitting is confirmed, and stronger than in validation:** with 10 people and 10 photos, LMNN is 5.1 points behind whitening (95% interval 2.6 to 7.5) and LDA 9.2 (6.2 to 12.0). From 30 to 150 PCs, LMNN loses 12.0 points on
+- **The overfitting is confirmed, and stronger than in validation:** with 10 people and 10 photos, LMNN is 5.1 points behind the baseline (95% interval 2.6 to 7.5) and LDA 9.2 (6.2 to 12.0). From 30 to 150 PCs, LMNN loses 12.0 points on
   new people and goes from 76 to 100% on training people.
 - **It is not caused by unfinished fits:** with 100 PCs and push 0.1, 19 of 20 fits converged, and LMNN still loses 10.2 points.
-- **The blend is confirmed:** blended LMNN is clearly ahead of LMNN (2.0 to 8.5 points) and of whitening (3.2 to 9.0) in all 12 cases.
+- **The blend is confirmed:** blended LMNN is clearly ahead of LMNN (2.0 to 8.5 points) and of the baseline (3.2 to 9.0) in all 12 cases.
 - **Cannot:** that lost directions are the cause (section 2). It fits the data, but was not tested directly.
 - **Search window:** the best push weight for blended LMNN is 0.003 or 0.01, with worse results on both sides. We did not try
   0.03 and 0.3, or the trace norm together with the blend, so blended LMNN could be slightly better than shown.
 
 ## 6. For the report
 
-One sentence: *A metric learned from few people overfits to them; pulling it towards whitening keeps what it learned
+One sentence: *A metric learned from few people overfits to them; pulling it towards the Euclidean distance keeps what it learned
 without losing the rest.*
 
 Figures (`notebooks/03_results.ipynb`), each for 10, 20 and 40 people:

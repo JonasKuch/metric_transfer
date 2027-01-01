@@ -44,7 +44,7 @@ Accuracies marked *(made up)* only illustrate the idea. Everything else is what 
 | Setting | Meaning |
 |---|---|
 | PCs | Number of principal components: a photo is described by the directions in which photos vary most, not by 2,914 pixels |
-| Whitening | Every principal component is rescaled to variance 1. Uses no names |
+| Whitening | Every principal component is rescaled to variance 1. Preprocessing for all methods except those on pixels. Uses no names. kNN with the Euclidean distance after it is our baseline |
 | Push, trace | Weights in the loss of LMNN. The *loss* is the number LMNN minimises: pull photos of one person together, push other people away. Trace keeps the metric small |
 | *k* | How many of the closest enrolled photos vote in kNN |
 | *C*, gamma | Settings of the SVM: how much it punishes mistakes, and how local it is |
@@ -105,7 +105,7 @@ result. Both learn from photos.
 - Up to 49 people would be possible in every fold, but the closer we get to everyone, the more alike the
   draws become (see section 3).
 
-**Blended metrics** mix a learned metric with whitening. The weight a is one more setting and is chosen in the same CV. Both parts
+**Blended metrics** mix a learned metric with the Euclidean distance on the same whitened PCs. The weight a is one more setting and is chosen in the same CV. Both parts
 learn from the same 10, 20 or 40 people.
 
 The metrics learned during CV are thrown away. CV gives us the settings and the validation figures (`notebooks/03_results.ipynb`). Their error bars only cover the 62 people, because there is just one

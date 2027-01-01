@@ -16,19 +16,24 @@ Priority 1: it reads as written by a human. Use `resources/papers/Notes 2.pdf` a
 1. **Outline:** draft it, have Codex review it and fix the valid points. Then propose it in the chat,
    with what you rejected and why. Adapt it to my comments, and wait for my approval. Ask Codex again
    only if my comments change it a lot.
-2. **Content:** propose 2 to 4 paragraphs at a time in the chat: message, points, evidence, what to
-   leave out. Adapt until I say "go". Write nothing into the report before that.
-3. **Codex reviews each finished section.** Check its points, then bring me the ones that matter.
-4. **At the end:** Codex reviews the full draft, and a second Codex run reads it as an outsider (below).
+2. **Content:** draft the content of the whole section: for each paragraph the message, points, evidence and
+   what to leave out. Have Codex check it once against "Reviewing the report" in `AGENTS.md`, above all for
+   correctness, understandability and gaps, and fix the valid points. Then propose 2 to 4 paragraphs at a time
+   in the chat, with what you rejected and why. Adapt until I say "go". Write nothing into the report before
+   that. Ask Codex again only if my comments change the content a lot.
+3. **Each finished section** gets two separate Codex runs: a review, and a reading as an outsider (below).
+   Check their points, then bring me the ones that matter.
+4. **At the end:** the same two runs on the full draft.
    You rewrite it once into one fluent text, Codex checks all numbers and claims again, and I read and adapt it.
 
 **Order of writing**, one chat per step (sections as in the outline):
-1. Section 2, the methods
-2. Section 3, the test setup
-3. Section 4, the results, with figures 2 and 3 redrawn for one column
-4. Sections 1 and 5 together, so that introduction and conclusion match
-5. Appendix
-6. Full draft: step 4 above
+1. Section 1, the introduction: it sets the question and the terms that all other sections follow
+2. Section 2, the methods
+3. Section 3, the test setup
+4. Section 4, the results, with figures 3 and 4 redrawn for one column
+5. Section 5, the conclusion. It answers the question of the introduction; adjust the introduction if they do not match
+6. Appendix
+7. Full draft: "At the end" above
 
 Start each chat by reading the outline and the finished chapters. If something decided there affects later
 sections, add it to the outline.
@@ -36,9 +41,10 @@ sections, add it to the outline.
 Give `STORYLINE.md` and the approved outline (`plans/report_outline.md`) to every agent that writes or
 reviews, except the outsider.
 
-**The outsider** gets only the PDF, copied into an empty folder outside the repo, in a new session. It
-plays a classmate who knows the course but not the project or code, and lists what is unclear, undefined
-or missing to follow and repeat the work. Answer its points in the report, not in the chat.
+**The outsider** gets only the PDF built so far, copied into an empty folder outside the repo, in a new
+session every time. It plays a classmate who knows the course but not the project or code, and lists what is
+unclear, undefined or missing to follow and repeat the work. Tell it which sections are not written yet, so
+that it does not report them as missing. Answer its points in the report, not in the chat.
 
 # Git
 

@@ -29,7 +29,7 @@ PHOTOS = XAxis(
     "enrolled photos per new person", {n: str(n) for n in N_ENROLLED}, log=True
 )
 WEIGHTS = XAxis(
-    "weight a of the learned metric (0 = whitening, 1 = learned metric alone)",
+    "weight a of the learned metric (0 = Euclidean, 1 = learned metric alone)",
     {0: "0", 0.25: "0.25", 0.5: "0.5", 0.75: "0.75", 1: "1"},
 )
 COMPONENTS = XAxis(
@@ -74,12 +74,25 @@ def title(n_people: int) -> str:
 # ---- figures ---------------------------------------------------------------------------------
 
 
+def curve_label(method: str, classifier: str) -> str:
+    """Whitened PCs are preprocessing, so kNN on them uses the Euclidean distance."""
+    if (method, classifier) == ("whitened", "knn"):
+        return "Euclidean + kNN"
+    if (method, classifier) == ("whitened", "svm"):
+        return "SVM on whitened PCs"
+    return f"{LABELS[method]} + {CLASSIFIER_NAMES[classifier]}"
+
+
 def photo_curve(entries: list[Entry], method: str, classifier: str) -> Curve:
     points = [
         new_people(n, find_one(entries, method, classifier, n)) for n in N_ENROLLED
     ]
-    label = f"{LABELS[method]} + {CLASSIFIER_NAMES[classifier]}"
-    return Curve(label, points, STYLES[method], dashed=classifier == "svm")
+    return Curve(
+        curve_label(method, classifier),
+        points,
+        STYLES[method],
+        dashed=classifier == "svm",
+    )
 
 
 def accuracy_by_photos(best: Entries) -> Figure:
@@ -148,7 +161,8 @@ def accuracy_by_components(best: Entries, by_components: Entries) -> Figure:
             for entry in entries
         ]
         training = [training_people(e.features.n_components, e) for e in entries]
-        label, style = LABELS[method], STYLES[method]
+        label = "Euclidean" if method == "whitened" else LABELS[method]
+        style = STYLES[method]
         return [
             Curve(f"{label} (new)", new, style),
             Curve(f"{label} (training)", training, style, dashed=True),
@@ -166,7 +180,7 @@ def accuracy_by_components(best: Entries, by_components: Entries) -> Figure:
 
 
 def paired_gains(best: Entries) -> Figure:
-    """Learned metrics with kNN, against whitening with kNN (top) and with an SVM (bottom)."""
+    """Learned metrics with kNN, against the Euclidean baseline (top) and with an SVM (bottom)."""
 
     def curve(entries: list[Entry], method: str, baseline: str) -> Curve:
         points = [
@@ -184,12 +198,12 @@ def paired_gains(best: Entries) -> Figure:
         [
             Panel(
                 title(n) if baseline == "knn" else "",
-                f"gain over whitened\n+ {name} (points)",
+                f"gain over\n{curve_label('whitened', baseline)} (points)",
                 [curve(entries, method, baseline) for method in LEARNED],
             )
             for n, entries in best.items()
         ]
-        for baseline, name in CLASSIFIER_NAMES.items()
+        for baseline in CLASSIFIER_NAMES
     ]
     fig = plot_panels(rows, PHOTOS, row_height=2.1)
     for ax in fig.axes:

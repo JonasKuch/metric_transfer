@@ -1,3 +1,33 @@
 % !TEX root = ../main.tex
-\section{Introduction}
+\section{When is it worth learning a distance?}
 \label{sec:introduction}
+
+The $k$-nearest-neighbour classifier (kNN) is one of the simplest ways to classify data: a new point gets the majority label of the $k$ labelled points closest to it.
+How well this works depends on what we mean by ``close''.
+Usually we take the Euclidean distance, which gives every feature the same weight, whatever the task is.
+This naive approach is insufficient for some tasks like for example face recognition.
+To recognise a person, the light should not matter, but it changes almost every pixel.
+Two photos of one person in different light can then be further apart than photos of two people in similar light.
+Instead, we can learn the distance from labelled examples, so that points of the same class are close and points of different classes are far apart.
+This is called metric learning~\cite{kulis2013,bellet2014}.
+
+There are already classification methods out there that directly learn how to separate the classes.
+So the natural question to ask is: in which settings is it worth learning a distance instead of using one of these direct classification methods?
+To find out, we try both on face recognition: kNN with a learned distance, and the support vector machine (SVM), a widely used classifier that we know from the course.
+
+The two methods learn from different people.
+An SVM has to be trained on the people it should recognise, the \emph{new people}.
+A distance only compares two photos, so we can learn it on many photos of other people, the \emph{training people}.
+The new people are then only \emph{enrolled}: we store a few photos of each with their names.
+We therefore expect the learned distance to help most when there are few photos per new person.
+Guillaumin et al.~\cite{guillaumin2009} already recognised people from a single photo each, with a metric learned on another part of the same data collection (Labeled Faces in the Wild, which we also use).
+They did not compare it with a classifier trained on these people, and this is what we add.
+
+Our main method is large margin nearest neighbour (LMNN)~\cite{weinberger2009}.
+The closest method from the course is linear discriminant analysis (LDA), which we also use to learn a distance.
+As a baseline we use kNN with the Euclidean distance on the preprocessed photos. It shows how much we gain by learning the distance.
+With few training people LMNN overfits, so we pull it back towards the Euclidean distance and call this \emph{blended LMNN}.
+We test with 10, 20 and 40 training people and with 1, 2, 5 and 10 enrolled photos per new person.
+With 40 training people, blended LMNN beats the SVM for one or two enrolled photos.
+For five enrolled photos there is no clear difference, and for ten the SVM wins.
+With only 10 training people, blended LMNN is ahead for the one photo case only.

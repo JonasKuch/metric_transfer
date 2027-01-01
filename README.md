@@ -2,7 +2,9 @@
 
 MATH-412 Statistical Machine Learning (EPFL, fall 2026), group project on distance learning.
 
-> **When does a metric learned on some people help recognise new people from a few photos?**
+> **In which settings is it worth learning a distance instead of using a direct classification method?**
+
+We answer it for one example: when is a learned metric with kNN better than an SVM trained on the new people?
 
 The argument from question to answer, step by step: [`STORYLINE.md`](STORYLINE.md).
 
@@ -17,8 +19,8 @@ only says how similar two photos are, so it can also be used on people it has ne
 
 | Method | Uses labels of the first group? | Trained on the new people? |
 |---|---|---|
-| Euclidean + kNN | no | no |
-| Mahalanobis (whitened PCA) + kNN | no | no |
+| Euclidean on pixels + kNN | no | no |
+| Euclidean + kNN (baseline) | no | no |
 | LDA + kNN | yes | no |
 | LMNN + kNN | yes | no |
 | SVM | no | yes |
@@ -26,6 +28,8 @@ only says how similar two photos are, so it can also be used on people it has ne
 | SVM on LMNN features | yes | yes |
 | Blended LMNN or LDA + kNN | yes | no |
 | SVM on blended LMNN or LDA features | yes | yes |
+
+All methods except the two on pixels start from the same kind of preprocessing: PCA and whitening, fitted on the photos of the first group without their labels.
 
 **LMNN** is the metric learning algorithm we study. **LDA** is the closest method from the course and can be read as a learned metric too, so we compare with it.
 
@@ -36,17 +40,16 @@ $$(1-\text{push})\cdot\text{pull} + \text{push}\cdot\text{hinge} + \text{trace}\
 
 The trace norm $\mathrm{tr}(M) = \|L\|_F^2$ is a regulariser: it favours metrics that use few directions. A weight of 0 is plain LMNN.
 
-**Blended** metrics pull a learned metric towards whitening, which uses no labels and so cannot overfit to who is who. We added them because LMNN and LDA alone overfit when there are few training people:
+**Blended** metrics pull a learned metric towards the Euclidean distance, which uses no labels and so cannot overfit to who is who. We added them because LMNN and LDA alone overfit when there are few training people:
 
-$$M = (1-a)\,M_{\text{whitened}} + a\,M_{\text{learned}}$$
+$$d^2 = (1-a)\,d^2_{\text{Euclidean}} + a\,d^2_{\text{learned}}$$
 
-Both parts have total variance 1. The weight $a$ is tuned; $a=0$ is whitening and $a=1$ is plain LMNN or LDA.
+Both parts are first scaled to total variance 1. The weight $a$ is tuned; $a=0$ is the Euclidean baseline and $a=1$ is plain LMNN or LDA.
 
 ## What we want to find out
 
-1. **Transfer:** does the metric still help on people it was not trained on?
-2. **Regimes:** from how many photos per person is a new SVM better than the metric with kNN?
-3. **Limits:** how many people are needed to learn a metric that transfers?
+1. **Photos:** up to how many photos per new person is the metric with kNN better than a new SVM?
+2. **Training people:** how many people are needed to learn a metric that helps on others?
 
 **Outlook, not the main point:** both can be combined, by training an SVM on the features of a learned metric.
 
@@ -56,7 +59,7 @@ Both parts have total variance 1. The weight $a$ is tuned; $a=0$ is whitening an
 
 | Photos per new person | 1 | 2 | 5 | 10 |
 |---|---|---|---|---|
-| Mahalanobis + kNN | 28.7 | 35.2 | 46.3 | 54.6 |
+| Euclidean + kNN (baseline) | 28.7 | 35.2 | 46.3 | 54.6 |
 | LDA + kNN | 35.0 | 42.9 | 53.1 | 61.6 |
 | LMNN + kNN | 34.2 | 41.2 | 50.8 | 59.4 |
 | Blended LMNN + kNN | **36.2** | **43.8** | 55.3 | 63.6 |
@@ -88,8 +91,8 @@ Every method is tuned with the same procedure, not set to the same values.
 
 | Method | Tuned parameters |
 |---|---|
-| Euclidean + kNN | k |
-| Mahalanobis + kNN | number of PCs, k |
+| Euclidean on pixels + kNN | k |
+| Euclidean + kNN (baseline) | number of PCs, k |
 | LDA + kNN | number of PCs, number of directions, k |
 | LMNN + kNN | number of PCs, push weight, trace weight, k |
 | SVM on pixels | kernel, C, gamma |
@@ -101,7 +104,7 @@ Every method is tuned with the same procedure, not set to the same values.
 
 | Parameter | Search window |
 |---|---|
-| PCs (whitened, LDA, LMNN) | 10, 20, 30, 40, 50, 70, 100, 150 |
+| PCs (all methods except on pixels) | 10, 20, 30, 40, 50, 70, 100, 150 |
 | LDA directions | 5, 7, 9, 12, 15, 19, 25, 30, all |
 | LMNN push weight (pull weight = 1 - push) | 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.6 |
 | LMNN trace weight | 0, 0.1, 0.3, 1, 3 |
@@ -121,7 +124,7 @@ With 1 photo per person, every SVM gives the same answers as the closest photo, 
 
 - **Chosen separately for each number of photos** (1, 2, 5, 10), and for each combination of features
   and classifier. Ties in the kNN vote go to the closest photo.
-- **Fixed, not tuned:** 3 target neighbours in LMNN, chosen with the whitened distance.
+- **Fixed, not tuned:** 3 target neighbours in LMNN, chosen with the Euclidean distance on whitened PCs.
 - **Not the same thing:** *k in kNN* is how many enrolled photos vote; *target neighbours* are how many
   photos of the same person LMNN pulls each photo towards.
 - **Final:** choose the parameters by 5-fold cross-validation on the 62 development people, learn the metric on
